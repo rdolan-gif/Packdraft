@@ -11,7 +11,7 @@ import { Crest } from './Crest';
 import { ClubIcon } from './ClubIcon';
 import { Flag } from './Flag';
 import { portraitUrl } from '../data/portraits';
-import { CARD_COLOURS } from '../data/cardColours';
+import { clubCardColours } from '../data/cardColours';
 import './tradingCard.css';
 
 export const TIER_LABEL: Record<Tier, string> = {
@@ -75,10 +75,6 @@ const GK_STAT_KEYS: [keyof PlayerCard['stats'], string][] = [
 // The trading card is drawn at 230×336 and scaled to each size (all sizes share its shape).
 const BASE_W = 230;
 
-const lum = (c: string) => {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
-  return 0.299 * r + 0.587 * g + 0.114 * b;
-};
 
 export function PlayerCardUI({ card, size = 'md', onClick, selected, dimmed, showStats, tilt = true, className = '', style, footer }: Props) {
   const ref = useRef<HTMLDivElement>(null);
@@ -116,14 +112,14 @@ export function PlayerCardUI({ card, size = 'md', onClick, selected, dimmed, sho
 
   // Squad and Elite cards: the body in all the club's colours, the photo burst in the category colour
   // (steel for Squad, the era label's colour for Elite). Gold, Prime and secret keep their foils.
-  const [body, band, trim] = CARD_COLOURS[card.club] ?? [club.primary, club.secondary, club.accent];
+  const { body, band, trim, bandFg, trimFg } = clubCardColours(club);
   const category = card.tier === 'ELITE' ? era : eraColour('SQUAD');
   const vars = {
     ['--frame' as string]: body,
     ['--band' as string]: band,
     ['--trim' as string]: trim,
-    ['--band-fg' as string]: lum(band) > 0.6 ? '#14183a' : '#ffffff',
-    ['--trim-fg' as string]: lum(trim) > 0.6 ? '#14183a' : '#ffffff',
+    ['--band-fg' as string]: bandFg,
+    ['--trim-fg' as string]: trimFg,
     ['--bg' as string]: category.mid,
     ['--e1' as string]: era.light,
     ['--e2' as string]: era.mid,

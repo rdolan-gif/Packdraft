@@ -43,3 +43,23 @@ export const CARD_COLOURS: Record<string, [string, string, string]> = {
   HUL: ['#f5a12d', K, W],
   WIM: ['#1d2c63', '#fcd116', W],
 };
+
+const lum = (c: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
+  return 0.299 * r + 0.587 * g + 0.114 * b;
+};
+/** Navy or white, whichever reads on this background. */
+export const textOn = (bg: string) => (lum(bg) > 0.6 ? '#14183a' : '#ffffff');
+
+export interface ClubCardColours {
+  body: string;
+  band: string;
+  trim: string;
+  bandFg: string;
+  trimFg: string;
+}
+/** A club card's three colours, plus readable text colours for the band and trim blocks. */
+export function clubCardColours(club: { code: string; primary: string; secondary: string; accent: string }): ClubCardColours {
+  const [body, band, trim] = CARD_COLOURS[club.code] ?? [club.primary, club.secondary, club.accent];
+  return { body, band, trim, bandFg: textOn(band), trimFg: textOn(trim) };
+}
