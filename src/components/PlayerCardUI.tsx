@@ -169,7 +169,7 @@ export function PlayerCardUI({ card, size = 'md', onClick, selected, dimmed, sho
                   collarStyle={collarForSeason(card.season)}
                   kit={kitForCard(card, theme?.fanClub)}
                   seed={card.id}
-                  size={186}
+                  size={tiny ? 186 : 170}
                 />
               )}
             </div>

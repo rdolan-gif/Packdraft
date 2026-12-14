@@ -52,7 +52,7 @@ interface MassOpts {
   to?: number;
 }
 
-const INK_W = 0.9;
+const INK_W = 1.3;
 
 /** The outline of a hair mass and where its lock tips ended up. */
 function massPath(g: Geo, r: Rand, o: MassOpts): { d: string; tips: P[]; line: P[] } {
@@ -122,7 +122,9 @@ function Shaded({ id, d, tone, ink, sheen, flow, extra, outline = true }: { id: 
       <g clipPath={`url(#${id})`}>
         <path d={d} fill={tone.base} transform="translate(-1.4 -2)" />
         {sheen && <path d={sheen} fill={tone.hi} />}
-        {flow?.map((f, i) => <path key={i} d={f} fill="none" stroke={tone.flow} strokeWidth="0.65" strokeLinecap="round" opacity="0.85" />)}
+        {flow?.map((f, i) => <path key={i} d={f} fill="none" stroke={tone.flow} strokeWidth="0.7" strokeLinecap="round" opacity="0.9" />)}
+        {/* strand highlights beside the flow lines, for the Flow portraits' glossy clumps */}
+        {flow?.map((f, i) => (i % 2 ? null : <path key={`h${i}`} d={f} transform="translate(-0.9 -0.7)" fill="none" stroke={tone.hi} strokeWidth="0.5" strokeLinecap="round" opacity="0.7" />))}
         {extra}
       </g>
       {outline && <path d={d} fill="none" stroke={ink} strokeWidth={INK_W} strokeLinejoin="round" />}

@@ -14,9 +14,9 @@ function mix(a: string, b: string, t: number) {
 const INK = '#1e1530';
 
 const SKIN: Record<SkinTone, { base: string; shade: string; blush: string; line: string }> = {
-  pale: { base: '#f6d7c3', shade: '#e3b59c', blush: '#f0a49a', line: '#b98670' },
-  freckled: { base: '#f6d7c3', shade: '#e3b59c', blush: '#f0a49a', line: '#b98670' },
-  light: { base: '#efc4a1', shade: '#d9a27c', blush: '#e8907c', line: '#ad7552' },
+  pale: { base: '#f4cdb8', shade: '#dfa68e', blush: '#ee9a8e', line: '#b27b66' },
+  freckled: { base: '#f4cdb8', shade: '#dfa68e', blush: '#ee9a8e', line: '#b27b66' },
+  light: { base: '#efbe9f', shade: '#d69a7b', blush: '#e5887a', line: '#a8704f' },
   tan: { base: '#d9a27a', shade: '#bf8159', blush: '#cf7a62', line: '#94603d' },
   olive: { base: '#c99468', shade: '#a87549', blush: '#b8705a', line: '#835632' },
   brown: { base: '#a86f45', shade: '#8a5530', blush: '#9a5a40', line: '#653c1f' },
@@ -228,13 +228,16 @@ function PlayerCaricatureImpl({ traits, kitPrimaryColor: plainBody, kitSecondary
   const h = hash(seed);
   const uid = `pc${h.toString(36)}`;
   const skin = SKIN[traits.skinTone];
+  // a warm highlight tone (a white overlay turns grey on darker skin)
+  const deepSkin = traits.skinTone === 'brown' || traits.skinTone === 'dark' || traits.skinTone === 'deep';
+  const glow = mix(skin.base, '#ffe6cc', deepSkin ? 0.16 : 0.45);
   const hair = HAIR[traits.hairColor];
   // Flow-like proportions: a slightly narrower, longer face than the base head shapes.
   const g0 = HEAD[traits.headShape];
   const g: HeadGeo = { ...g0, w: g0.w * 0.94, t: g0.t - 1, c: g0.c + 3.5, m: g0.m + 1 };
   const eyeY = g.m + 2;
-  const eyeDx = 8.8 + ((h >> 3) % 3) * 0.5;
-  const browY = eyeY - 7.6;
+  const eyeDx = 9.6 + ((h >> 3) % 3) * 0.5;
+  const browY = eyeY - 8.6;
   const browThick = 2.4 + ((h >> 5) % 3) * 0.45;
   const noseLen = 7.5 + ((h >> 7) % 3);
   const mouthY = Math.min(g.c - 9, eyeY + noseLen + 9.5);
@@ -289,13 +292,15 @@ function PlayerCaricatureImpl({ traits, kitPrimaryColor: plainBody, kitSecondary
       </defs>
 
       {/* hair that falls behind the head goes underneath everything, so the neck and shoulders sit in front of it */}
-      <g transform={`translate(50 86) scale(1.12) translate(-50 -84)`}>{hairBack}</g>
+      <g transform={`translate(50 87) scale(1.14) translate(-50 -84)`}>{hairBack}</g>
 
       <g transform="translate(0 4)">
       {/* neck first, so the shirt's neckline frames it */}
       <path d="M 39.5 70 L 39.5 79 Q 39 83 33 85 L 33 102 L 67 102 L 67 85 Q 61 83 60.5 79 L 60.5 70 Z" fill={skin.base} stroke={INK} strokeWidth="1.3" />
       {/* the jaw's shadow falling on the neck */}
       <path d="M 39.5 72 Q 50 86 60.5 72 L 60.5 81 Q 50 89 39.5 81 Z" fill={skin.shade} />
+      {/* neck muscles */}
+      <path d="M 43 79 Q 45 84 47.5 88 M 57 79 Q 55 84 52.5 88" stroke={skin.line} strokeWidth="0.8" fill="none" strokeLinecap="round" opacity="0.7" />
 
       {/* shirt, with the neck opening cut into it */}
       <path d={shirt} fill={kitPrimaryColor} />
@@ -334,7 +339,7 @@ function PlayerCaricatureImpl({ traits, kitPrimaryColor: plainBody, kitSecondary
       {acc === 'snood' && <path d="M 39 74 L 39 88 Q 50 93 61 88 L 61 74 Q 50 78 39 74 Z" fill="#111" />}
       </g>
 
-      <g transform={`translate(50 86) scale(1.12) translate(-50 -84)`}>
+      <g transform={`translate(50 87) scale(1.14) translate(-50 -84)`}>
       {/* ears, with an inner fold */}
       {[-1, 1].map((sd) => (
         <g key={sd}>
@@ -352,8 +357,9 @@ function PlayerCaricatureImpl({ traits, kitPrimaryColor: plainBody, kitSecondary
       <g clipPath={`url(#${uid}-head)`}>
         <path d={`M ${50 + g.w * 0.42} ${g.t - 2} C ${50 + g.w * 0.62} ${g.m - 6} ${50 + g.w * 0.5} ${g.c - 14} ${50 + g.j * 0.35} ${g.c + 2} L ${50 + g.w + 4} ${g.c + 4} L ${50 + g.w + 4} ${g.t - 2} Z`} fill={skin.shade} />
         <path d={`M ${50 - g.j - 3} ${g.c - 7} Q 50 ${g.c - 1} ${50 + g.j + 3} ${g.c - 7} L ${50 + g.j + 3} ${g.c + 4} L ${50 - g.j - 3} ${g.c + 4} Z`} fill={skin.shade} opacity="0.55" />
-        <ellipse cx={50 - g.w * 0.38} cy={g.t + 9} rx={g.w * 0.42} ry="5" fill="#fff" opacity="0.18" />
-        <ellipse cx={50 - g.w * 0.5} cy={eyeY + 7} rx="4.5" ry="3" fill="#fff" opacity="0.14" />
+        <ellipse cx={50 - g.w * 0.38} cy={g.t + 9} rx={g.w * 0.42} ry="5" fill={glow} opacity="0.55" />
+        <ellipse cx={50 - g.w * 0.5} cy={eyeY + 7} rx="4.5" ry="3" fill={glow} opacity="0.45" />
+        <ellipse cx={49} cy={g.c - 3.2} rx="3" ry="1.5" fill={glow} opacity="0.5" />
       </g>
       <path d={headPath(g)} fill="none" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
       {/* faint blush */}
@@ -370,18 +376,28 @@ function PlayerCaricatureImpl({ traits, kitPrimaryColor: plainBody, kitSecondary
       {/* eyes: a crease, a heavy upper lid with a flick, a soft lower lid */}
       {[-1, 1].map((sd) => {
         const cx = 50 + sd * eyeDx;
-        const top = lidded ? 1.8 : angry ? 2.5 : 3.4;
+        const top = lidded ? 2.3 : angry ? 3.1 : 3.8;
         const look = ex === 'smirk' ? 1 : ex === 'cool' ? -0.6 : 0;
         return (
-          <g key={sd} transform={`translate(${cx} ${eyeY}) scale(1.16) translate(${-cx} ${-eyeY})`}>
-            <path d={`M ${cx - 5.9} ${eyeY - 2.6} Q ${cx} ${eyeY - top * 1.3 - 3.2} ${cx + 5.9} ${eyeY - 2.6}`} stroke={skin.line} strokeWidth="0.7" fill="none" opacity="0.75" />
-            <path d={`M ${cx - 5.6} ${eyeY} Q ${cx} ${eyeY - top * 1.3} ${cx + 5.6} ${eyeY} Q ${cx} ${eyeY + 3.4} ${cx - 5.6} ${eyeY} Z`} fill="#fff" />
-            <circle cx={cx + look} cy={eyeY + 0.3} r="2.55" fill={iris} />
-            <circle cx={cx + look} cy={eyeY + 0.3} r="1.3" fill="#0d0705" />
-            <circle cx={cx + look + 0.8} cy={eyeY - 0.6} r="0.6" fill="#fff" />
+          <g key={sd} transform={`translate(${cx} ${eyeY}) scale(1.08) translate(${-cx} ${-eyeY})`}>
+            {/* crease over the outer half only, so it never closes into a ring (which reads as glasses at card size) */}
+            <path d={`M ${cx - sd * 0.5} ${eyeY - top * 1.3 - 2.4} Q ${cx + sd * 3.4} ${eyeY - top * 1.3 - 2.6} ${cx + sd * 5.4} ${eyeY - 2.2}`} stroke={skin.line} strokeWidth="0.6" fill="none" opacity="0.55" />
+            <clipPath id={`${uid}-eye${sd}`}>
+              <path d={`M ${cx - 5.6} ${eyeY} Q ${cx} ${eyeY - top * 1.3} ${cx + 5.6} ${eyeY} Q ${cx} ${eyeY + 3.4} ${cx - 5.6} ${eyeY} Z`} />
+            </clipPath>
+            <path d={`M ${cx - 5.6} ${eyeY} Q ${cx} ${eyeY - top * 1.3} ${cx + 5.6} ${eyeY} Q ${cx} ${eyeY + 3.4} ${cx - 5.6} ${eyeY} Z`} fill="#fbf7f0" />
+            {/* the iris sits up under the lid, as in the Flow portraits */}
+            <g clipPath={`url(#${uid}-eye${sd})`}>
+              <circle cx={cx + look} cy={eyeY - 0.1} r="2.7" fill={iris} stroke="#0d0705" strokeWidth="0.45" />
+              <circle cx={cx + look} cy={eyeY - 0.1} r="1.35" fill="#0d0705" />
+              <circle cx={cx + look + 0.9} cy={eyeY - 0.9} r="0.6" fill="#fff" />
+              <path d={`M ${cx - 6} ${eyeY - 3} Q ${cx} ${eyeY - top * 1.3 + 1.2} ${cx + 6} ${eyeY - 3} L ${cx + 6} ${eyeY - 6} L ${cx - 6} ${eyeY - 6} Z`} fill="#000" opacity="0.14" />
+            </g>
             {lidded && <path d={`M ${cx - 5.8} ${eyeY - 0.3} Q ${cx} ${eyeY - 3.8} ${cx + 5.8} ${eyeY - 0.3} Q ${cx} ${eyeY - 1.3} ${cx - 5.8} ${eyeY - 0.3} Z`} fill={sd > 0 ? skin.shade : skin.base} />}
-            <path d={`M ${cx - 5.9} ${eyeY + 0.4} Q ${cx} ${eyeY - top * 1.35} ${cx + 5.9} ${eyeY + 0.2} l ${sd * 1.2} -0.9`} stroke={INK} strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            <path d={`M ${cx - 3.8} ${eyeY + 2.6} Q ${cx} ${eyeY + 3.6} ${cx + 4.2} ${eyeY + 2}`} stroke={skin.line} strokeWidth="0.7" fill="none" strokeLinecap="round" />
+            {/* upper lid: starts short of the inner corner (so the two lids never meet over the nose) and thickens outwards */}
+            <path d={`M ${cx - sd * 3.6} ${eyeY - top * 0.95} Q ${cx + sd * 1} ${eyeY - top * 1.42} ${cx + sd * 5.9} ${eyeY + 0.2} l ${sd * 1.2} -0.9`} stroke={INK} strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={`M ${cx - sd * 5.7} ${eyeY + 0.2} Q ${cx - sd * 4.9} ${eyeY - top * 0.8} ${cx - sd * 3.6} ${eyeY - top * 0.95}`} stroke={INK} strokeWidth="0.8" fill="none" strokeLinecap="round" />
+            <path d={`M ${cx - sd * 0.5} ${eyeY + 3.3} Q ${cx + sd * 2.6} ${eyeY + 3.2} ${cx + sd * 4.4} ${eyeY + 1.6}`} stroke={skin.line} strokeWidth="0.6" fill="none" strokeLinecap="round" opacity="0.6" />
           </g>
         );
       })}
@@ -417,7 +433,7 @@ function PlayerCaricatureImpl({ traits, kitPrimaryColor: plainBody, kitSecondary
             <path d={`M 45.6 ${ny - 3} q -2.2 3.2 1.4 4 M 54.4 ${ny - 3} q 2.2 3.2 -1.4 4`} stroke={INK} strokeWidth="1.1" fill="none" strokeLinecap="round" />
             <path d={`M 47.8 ${ny + 1.2} q 2.2 1.2 4.4 0`} stroke={INK} strokeWidth="1" fill="none" strokeLinecap="round" />
             <path d={`M 47.2 ${ny - 0.2} q 0.8 0.6 1.6 0.4 M 52.8 ${ny - 0.2} q -0.8 0.6 -1.6 0.4`} stroke={skin.line} strokeWidth="0.9" fill="none" strokeLinecap="round" />
-            <ellipse cx="49.6" cy={ny - 3} rx="1.5" ry="1" fill="#fff" opacity="0.35" />
+            <ellipse cx="49.6" cy={ny - 3} rx="1.5" ry="1" fill={glow} opacity="0.8" />
           </g>
         );
       })()}

@@ -27,7 +27,7 @@ function shaded(id: string, d: string, tone: HairTone, ink: string, extra?: Reac
         <path d={d} fill={tone.base} transform="translate(-0.8 -1.2)" />
         {extra}
       </g>
-      <path d={d} fill="none" stroke={ink} strokeWidth="0.75" strokeLinejoin="round" />
+      <path d={d} fill="none" stroke={ink} strokeWidth="1.1" strokeLinejoin="round" />
     </g>
   );
 }
@@ -54,17 +54,21 @@ export function facialHair(ctx: Ctx): ReactNode {
     case 'stubble': {
       const region = `M ${pt([50 - g.w + 1.2, g.m + 2])} C ${pt([50 - g.w + 1, g.m + 14])} ${pt([50 - g.j, g.c - 3])} ${pt([50, g.c + 0.6])} C ${pt([50 + g.j, g.c - 3])} ${pt([50 + g.w - 1, g.m + 14])} ${pt([50 + g.w - 1.2, g.m + 2])} C ${pt([50 + g.w - 5, y - 3])} ${pt([50 + 5, y - 7])} ${pt([50, y - 6.2])} C ${pt([50 - 5, y - 7])} ${pt([50 - g.w + 5, y - 3])} ${pt([50 - g.w + 1.2, g.m + 2])} Z`;
       const strokes: ReactNode[] = [];
-      for (let i = 0; i < 70; i++) {
+      // Flow-style stubble: a tinted shadow, then dense stipple that thickens round the mouth and chin.
+      for (let i = 0; i < 170; i++) {
         const x = between(r, 50 - g.w, 50 + g.w);
         const yy = between(r, g.m + 1, g.c + 1);
-        strokes.push(<path key={i} d={`M ${pt([x, yy])} l ${((x - 50) * 0.03).toFixed(2)} 0.75`} stroke={tone.base} strokeWidth="0.5" strokeLinecap="round" opacity="0.75" />);
+        const nearMouth = Math.abs(x - 50) < 9 && yy > y - 7;
+        if (!nearMouth && r() < 0.35) continue;
+        strokes.push(<circle key={i} cx={x.toFixed(2)} cy={yy.toFixed(2)} r={nearMouth ? 0.42 : 0.34} fill={tone.sh} opacity="0.8" />);
       }
       return (
         <g>
           <clipPath id={id('s')}>
             <path d={region} />
           </clipPath>
-          <path d={region} fill={tone.base} opacity="0.2" />
+          <path d={region} fill={tone.base} opacity="0.3" />
+          <path d={`M ${pt([50 - 8.5, y - 3])} Q 50 ${y - 7.5} ${pt([50 + 8.5, y - 3])} L ${pt([50 + 7, y + 8])} Q 50 ${g.c + 1} ${pt([50 - 7, y + 8])} Z`} fill={tone.base} opacity="0.2" clipPath={`url(#${id('s')})`} />
           <g clipPath={`url(#${id('s')})`}>{strokes}</g>
         </g>
       );
