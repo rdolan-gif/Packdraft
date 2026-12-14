@@ -13,7 +13,7 @@
   color: var(--ink);
   overflow: hidden;
   transform-origin: top left;
-  box-shadow: 6px 6px 0 #14183a;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
 }
 .tc-frame {
   position: relative;
@@ -25,7 +25,28 @@
   display: flex;
   flex-direction: column;
 }
-.tc-ELITE .tc-frame { background: linear-gradient(160deg, var(--e1), var(--e2) 50%, var(--e3)); }
+.tc-STANDARD .tc-frame,
+.tc-ELITE .tc-frame {
+  background: linear-gradient(
+    168deg,
+    var(--frame) 0 57%,
+    var(--trim) 57% 59.5%,
+    var(--band) 59.5% 73.5%,
+    var(--trim) 73.5% 76%,
+    var(--frame) 76%
+  );
+}
+/* archetype line: a navy pill, readable on any club colour or foil */
+.tc-plate .tc-sub {
+  width: fit-content;
+  max-width: 100%;
+  margin: 7px auto 0;
+  padding: 2px 9px 1px 4px;
+  background: var(--ink);
+  color: #fff;
+  text-shadow: none;
+  border-radius: 999px;
+}
 /* Foil frames: the gradient sits on a wide layer that slides with transform, so phones move it
    on the GPU instead of repainting the card every frame. */
 .tc-RISING_WORLD .tc-frame, .tc-PRIME_ICON .tc-frame, .tc-SECRET_DEV .tc-frame,
@@ -102,34 +123,33 @@
 .tc-portrait { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); line-height: 0; }
 .tc-portrait img { display: block; width: 172px; max-width: none; height: auto; }
 
-.tc-star {
+.tc-rating {
   position: absolute;
-  top: 4px;
-  left: 4px;
+  top: 7px;
+  left: 7px;
   z-index: 2;
-  width: 66px;
-  height: 66px;
-  background: #ffd23f;
-  clip-path: polygon(50% 0, 61% 18%, 82% 10%, 80% 32%, 100% 40%, 85% 56%, 96% 76%, 74% 78%, 68% 100%, 50% 88%, 32% 100%, 26% 78%, 4% 76%, 15% 56%, 0 40%, 20% 32%, 18% 10%, 39% 18%);
+  min-width: 52px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  line-height: 0.8;
-}
-.tc-star b { font-size: 27px; font-weight: 400; margin-top: 3px; }
-/* position: a navy tag under the rating so it reads at every size */
-.tc-star span {
-  margin-top: 1px;
   background: var(--ink);
-  color: #fff;
-  font-size: 13px;
+  border: 2.5px solid #fff;
+  border-radius: 9px;
+  box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.35);
+  overflow: hidden;
   line-height: 1;
-  padding: 2px 4px 0;
-  border-radius: 3px;
-  letter-spacing: 0.04em;
 }
-.tc-tiny .tc-star { transform: scale(1.35); transform-origin: top left; }
+.tc-rating b { font-size: 36px; font-weight: 400; color: #fff6e0; padding: 4px 6px 0; letter-spacing: 0.02em; }
+.tc-rating span {
+  align-self: stretch;
+  text-align: center;
+  background: #ffd400;
+  color: var(--ink);
+  font-size: 16px;
+  padding: 2px 4px 0;
+  letter-spacing: 0.06em;
+}
+.tc-tiny .tc-rating { transform: scale(1.3); transform-origin: top left; }
 .tc-side {
   position: absolute;
   right: 3px;
@@ -181,7 +201,7 @@
   overflow: hidden;
 }
 .tc-sub svg { flex: none; border: 1.5px solid var(--ink); border-radius: 2px; }
-.tc-RISING_WORLD .tc-sub, .tc-PRIME_ICON .tc-sub { color: var(--ink); text-shadow: none; }
+.tc-tiny.tc-RISING_WORLD .tc-sub, .tc-tiny.tc-PRIME_ICON .tc-sub { color: var(--ink); text-shadow: none; }
 .tc-stats { display: grid; grid-template-columns: repeat(var(--cols, 6), 1fr); gap: 3px; margin-top: 4px; }
 .tc-stats div { background: var(--ink); color: #fff; border-radius: 4px; text-align: center; line-height: 0.95; padding: 2px 0 3px; }
 .tc-stats b { display: block; font-size: 17px; font-weight: 800; }
@@ -240,3 +260,9 @@ html.lite .tc-sheen,
 html.lite .tc-sparkles { display: none; }
 html.lite .tc .tc-frame::before,
 html.lite .tc .tc-photo::before { animation: none; }
+
+/* Full-size cards: the name sits on a plate under the photo window, so it doesn't cover the kit. */
+.tc-plate .tc-photo { height: 196px; }
+.tc-plate .tc-portrait img { width: 162px; }
+.tc-plate .tc-ribbon { margin: 7px -4px 0; transform: rotate(-2.5deg); }
+.tc-plate .tc-ribbon b { font-size: 27px; }
