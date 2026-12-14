@@ -2,6 +2,15 @@
 .tc {
   --ink: #14183a;
   --paper: #f5f0e4;
+  /* themed blocks (rating, archetype pill, stats, name plate); club cards override these */
+  --box-bg: var(--ink);
+  --box-fg: #fff;
+  --tab-bg: #ffd400;
+  --tab-fg: var(--ink);
+  --pill-bg: var(--ink);
+  --pill-fg: #fff;
+  --plate-bg: var(--paper);
+  --plate-fg: var(--ink);
   position: absolute;
   left: 0;
   top: 0;
@@ -25,25 +34,51 @@
   display: flex;
   flex-direction: column;
 }
-.tc-STANDARD .tc-frame,
-.tc-ELITE .tc-frame {
-  background: linear-gradient(
-    168deg,
-    var(--frame) 0 57%,
-    var(--trim) 57% 59.5%,
-    var(--band) 59.5% 73.5%,
-    var(--trim) 73.5% 76%,
-    var(--frame) 76%
-  );
+.tc-STANDARD,
+.tc-ELITE {
+  --box-bg: var(--band);
+  --box-fg: var(--band-fg);
+  --tab-bg: var(--trim);
+  --tab-fg: var(--trim-fg);
+  --pill-bg: var(--trim);
+  --pill-fg: var(--trim-fg);
+  --plate-bg: var(--band);
+  --plate-fg: var(--band-fg);
 }
-/* archetype line: a navy pill, readable on any club colour or foil */
+/* Club cards: colour blocks. Body in colour 1, a thick colour-3 ring round the photo,
+   the name plate and stat boxes in colour 2, every block outlined in navy. */
+.tc-STANDARD .tc-frame,
+.tc-ELITE .tc-frame { background: var(--frame); }
+.tc-STANDARD .tc-photo,
+.tc-ELITE .tc-photo { outline: none; box-shadow: 0 0 0 4px var(--trim), 0 0 0 7px var(--ink); }
+.tc-plate.tc-STANDARD .tc-ribbon,
+.tc-plate.tc-ELITE .tc-ribbon { margin-top: 12px; }
+/* Gold and Prime: blocks in their own foil colours. */
+.tc-RISING_WORLD {
+  --box-bg: #fff3c4;
+  --box-fg: #5a3d0a;
+  --tab-bg: #5a3d0a;
+  --tab-fg: #ffe08a;
+  --pill-bg: #5a3d0a;
+  --pill-fg: #fff3c4;
+}
+.tc-PRIME_ICON {
+  --box-bg: #ffffff;
+  --box-fg: var(--ink);
+  --tab-bg: #ff6a2b;
+  --tab-fg: #fff;
+  --pill-bg: #ff6a2b;
+  --pill-fg: #fff;
+}
+/* archetype line: a pill in the card's colours, readable on any club colour or foil */
 .tc-plate .tc-sub {
   width: fit-content;
   max-width: 100%;
   margin: 7px auto 0;
-  padding: 2px 9px 1px 4px;
-  background: var(--ink);
-  color: #fff;
+  padding: 1px 9px 0 4px;
+  background: var(--pill-bg);
+  color: var(--pill-fg);
+  border: 2px solid var(--ink);
   text-shadow: none;
   border-radius: 999px;
 }
@@ -132,19 +167,20 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: var(--ink);
-  border: 2.5px solid #fff;
+  background: var(--box-bg);
+  border: 2.5px solid var(--ink);
   border-radius: 9px;
   box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.35);
   overflow: hidden;
   line-height: 1;
 }
-.tc-rating b { font-size: 36px; font-weight: 400; color: #fff6e0; padding: 4px 6px 0; letter-spacing: 0.02em; }
+.tc-rating b { font-size: 36px; font-weight: 400; color: var(--box-fg); padding: 4px 6px 0; letter-spacing: 0.02em; }
 .tc-rating span {
   align-self: stretch;
   text-align: center;
-  background: #ffd400;
-  color: var(--ink);
+  background: var(--tab-bg);
+  color: var(--tab-fg);
+  border-top: 2px solid var(--ink);
   font-size: 16px;
   padding: 2px 4px 0;
   letter-spacing: 0.06em;
@@ -176,7 +212,8 @@
   z-index: 3;
   margin: -14px -10px 0 -10px;
   transform: rotate(-5deg);
-  background: var(--paper);
+  background: var(--plate-bg);
+  color: var(--plate-fg);
   border: 3px solid var(--ink);
   box-shadow: 4px 4px 0 var(--ink);
   text-align: center;
@@ -203,7 +240,7 @@
 .tc-sub svg { flex: none; border: 1.5px solid var(--ink); border-radius: 2px; }
 .tc-tiny.tc-RISING_WORLD .tc-sub, .tc-tiny.tc-PRIME_ICON .tc-sub { color: var(--ink); text-shadow: none; }
 .tc-stats { display: grid; grid-template-columns: repeat(var(--cols, 6), 1fr); gap: 3px; margin-top: 4px; }
-.tc-stats div { background: var(--ink); color: #fff; border-radius: 4px; text-align: center; line-height: 0.95; padding: 2px 0 3px; }
+.tc-stats div { background: var(--box-bg); color: var(--box-fg); border: 2px solid var(--ink); border-radius: 5px; text-align: center; line-height: 0.95; padding: 2px 0 3px; }
 .tc-stats b { display: block; font-size: 17px; font-weight: 800; }
 .tc-stats span { font-size: 10px; font-weight: 700; opacity: 0.85; letter-spacing: 0.06em; }
 .tc-extra { margin-top: 4px; }
