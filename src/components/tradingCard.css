@@ -1,6 +1,6 @@
 /* The PackDraft trading card: a 230×336 design, scaled to each card size by PlayerCardUI. */
 .tc {
-  --ink: #161c2b;
+  --ink: #14183a;
   --paper: #f5f0e4;
   position: absolute;
   left: 0;
@@ -13,7 +13,7 @@
   color: var(--ink);
   overflow: hidden;
   transform-origin: top left;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: 6px 6px 0 #14183a;
 }
 .tc-frame {
   position: relative;
@@ -35,9 +35,9 @@
   content: '';
   position: absolute;
   z-index: -1;
-  top: -3px;
-  bottom: -3px;
-  left: -3px;
+  top: 0;
+  bottom: 0;
+  left: 0;
   width: var(--fw);
   background: var(--foil);
   background-size: 50% 100%;
@@ -52,12 +52,20 @@
   background: #d9a93c;
 }
 .tc-PRIME_ICON .tc-frame, .tc-PRIME_ICON .tc-photo.tc-foil {
-  --foil: linear-gradient(115deg, #ffd6e8, #d4f1ff 18%, #fff8d1 34%, #e1d7ff 50%, #c9fff0 66%, #ffd9c2 82%, #ffd6e8);
+  --foil: linear-gradient(115deg, #ffb8d9, #a9e4ff 18%, #fff0a8 34%, #cdbfff 50%, #a6f5df 66%, #ffc6a3 82%, #ffb8d9);
   --fw: 520%;
   --fs: 8s;
-  background: #e1d7ff;
+  background: #cdbfff;
 }
-.tc-PRIME_ICON .tc-frame { box-shadow: inset 0 0 0 3px #ff6a2b; }
+.tc-PRIME_ICON .tc-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 3px #ff6a2b;
+  pointer-events: none;
+}
 .tc-SECRET_DEV .tc-frame {
   --foil: linear-gradient(90deg, #ff4d6d, #ffb703, #f7f052, #3ddc97, #3aa0ff, #a46bff, #ff4d6d);
   --fw: 600%;
@@ -146,7 +154,7 @@
 .tc-ribbon {
   position: relative;
   z-index: 3;
-  margin: -14px -14px 0 -6px;
+  margin: -14px -10px 0 -10px;
   transform: rotate(-5deg);
   background: var(--paper);
   border: 3px solid var(--ink);
@@ -176,8 +184,8 @@
 .tc-RISING_WORLD .tc-sub, .tc-PRIME_ICON .tc-sub { color: var(--ink); text-shadow: none; }
 .tc-stats { display: grid; grid-template-columns: repeat(var(--cols, 6), 1fr); gap: 3px; margin-top: 4px; }
 .tc-stats div { background: var(--ink); color: #fff; border-radius: 4px; text-align: center; line-height: 0.95; padding: 2px 0 3px; }
-.tc-stats b { display: block; font-size: 16px; font-weight: 800; }
-.tc-stats span { font-size: 9px; font-weight: 700; opacity: 0.75; }
+.tc-stats b { display: block; font-size: 17px; font-weight: 800; }
+.tc-stats span { font-size: 10px; font-weight: 700; opacity: 0.85; letter-spacing: 0.06em; }
 .tc-extra { margin-top: 4px; }
 
 /* shine, sparkles, tilt glare, selection */
