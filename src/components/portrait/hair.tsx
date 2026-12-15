@@ -231,7 +231,9 @@ export function hairLayers(ctx: HairCtx): { back: ReactNode; front: ReactNode; f
     return out;
   };
 
-  const short: MassOpts = { thick: 2.6, lift: 2.2, locks: 9, len: [1.8, 3.2], lean: 0.3, hairline: 11, sideDown: -1, sideburn: true, fringe: { count: 5, len: [1.4, 2.8], lean: -0.35 } };
+  // A neat short cut (as in the Flow portraits): tight to the skull at the sides, a little textured volume
+  // swept up on top, small tufts rather than big locks, and a hairline that shows the forehead.
+  const short: MassOpts = { thick: 1.4, lift: 4.4, locks: 17, len: [1, 2.2], lean: 0.25, sharp: 0.6, hairline: 8.5, sideDown: -7.5, sideburn: true, fringe: { count: 3, len: [0.9, 1.8], lean: -0.5 } };
 
   let back: ReactNode = null;
   let front: ReactNode = null;
