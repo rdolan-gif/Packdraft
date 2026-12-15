@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { PLAYERS, PLAYERS_BY_ID } from '../data/players';
 import { getClub } from '../data/clubs';
+import { CATCHPHRASES } from '../data/catchphrases';
 import { BORN, ageInSeason } from '../data/births';
 import { TIER_RANK } from '../engine/packGenerator';
 import { ALBUM_CARDS, ALBUM_SECTIONS, albumSection, loadBook, type AlbumSection } from '../engine/stickerBook';
@@ -692,6 +693,8 @@ function StickerProfile({ card, book, number, onClose }: { card: PlayerCard; boo
   ];
   if (owned) {
     rows.splice(5, 0, ['Archetype', card.archetype], ['Era label', <span key="e" className="rounded bg-ink px-1.5 text-[11px] font-black text-white">{card.era}</span>]);
+    const lore = CATCHPHRASES[card.basePlayerId];
+    if (lore) rows.push(['The story', <span key="l" className="italic">{lore.story}</span>]);
     rows.push(['First pulled', pulled ? new Date(pulled).toLocaleDateString() : '—'], ['Drafted', drafted ? `${drafted}×` : 'Not yet'], ['Team of the Week', totw ? `${totw}×` : '—']);
   }
   return (

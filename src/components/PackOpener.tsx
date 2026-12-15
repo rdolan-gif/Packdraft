@@ -329,7 +329,7 @@ export function PackOpener({ packNumber, cards, packKey, selectedId, onSelect, r
       {stage === 'dimming' && <div className="pointer-events-none fixed inset-0 z-[80] bg-ink/95 transition-opacity" />}
       {flash && COMIC_FX && (
         <div key={flash.key} className="pointer-events-none fixed inset-0 z-[81]">
-          <ComicTell tier={flash.tier} best={best} />
+          <ComicTell tier={flash.tier} best={best} cards={cards} />
         </div>
       )}
       {flash && !COMIC_FX && (

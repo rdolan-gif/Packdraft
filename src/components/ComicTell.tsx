@@ -7,6 +7,7 @@ import type { PlayerCard, Tier } from '../types/game';
 import { eraColour } from '../data/eraColours';
 import { getClub } from '../data/clubs';
 import { burstColour, clubCardColours } from '../data/cardColours';
+import { CATCHPHRASES } from '../data/catchphrases';
 
 const INK = '#14183a';
 const BURST =
@@ -75,17 +76,34 @@ function Rays({ a, b }: { a: string; b: string }) {
   );
 }
 
-export function ComicTell({ tier, best }: { tier: Tier; best?: PlayerCard }) {
+export function ComicTell({ tier, best, cards = [] }: { tier: Tier; best?: PlayerCard; cards?: PlayerCard[] }) {
   const era = best ? eraColour(best.era) : eraColour('SQUAD');
   // 81-85 pulls burst in the club colours of the card (the category colour scheme is retired)
   const clubBurst = best ? burstColour(clubCardColours(getClub(best.club))) : era.mid;
 
-  if (tier === 'STANDARD')
+  if (tier === 'STANDARD') {
+    // A meme or cult player in the pack shouts his line instead of RIP!
+    const meme = cards.find((c) => CATCHPHRASES[c.basePlayerId]);
+    if (meme) {
+      const colours = clubCardColours(getClub(meme.club));
+      return (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="comic-halftone absolute left-1/2 top-1/2 h-[70vmin] w-[70vmin] rounded-full" style={{ ['--dot' as string]: burstColour(colours) }} />
+          <div className="flex flex-col items-center gap-2">
+            <Word text={CATCHPHRASES[meme.basePlayerId].shout} size={88} fill="#ffd400" tilt={-7} />
+            <div className="comic-word rounded-md border-[3px] border-ink bg-album-cream px-3 pt-1 font-chunky text-lg text-ink" style={{ ['--tilt' as string]: '3deg', animationDelay: '180ms' }}>
+              {meme.shortName.toUpperCase()}
+            </div>
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="absolute inset-0 flex items-center justify-center">
         <Word text="RIP!" size={72} fill="#fff6e0" tilt={-10} />
       </div>
     );
+  }
 
   if (tier === 'ELITE')
     return (

@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
+import { CATCHPHRASES } from '../data/catchphrases';
 import { ArrowLeftRight, Check, Link2, X } from 'lucide-react';
 import { FORMATIONS } from '../data/formations';
 import { MANAGERS_BY_ID } from '../data/managers';
@@ -114,6 +115,9 @@ export function PlayerInspectPanel({
             <div className="mt-1 text-xs text-white/60">
               {club.name} · {card.nation} · {card.archetype} · {card.positions.join(' / ')}
             </div>
+            {CATCHPHRASES[card.basePlayerId] && (
+              <div className="mt-2 rounded-md border-2 border-ink bg-flare-500 px-2 py-1 text-xs font-bold italic text-ink">“{CATCHPHRASES[card.basePlayerId].story}”</div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 gap-1.5">
