@@ -64,7 +64,7 @@ export function clubCardColours(club: { code: string; primary: string; secondary
   return { body, band, trim, bandFg: textOn(band), trimFg: textOn(trim) };
 }
 
-/** The sunburst behind the portrait: the club's third colour (trim), white included. */
-export const burstColour = (c: ClubCardColours) => c.trim;
+/** The sunburst behind the portrait: the club's second colour, white included. */
+export const burstColour = (c: ClubCardColours) => c.band;
 /** Ray stripes: faint white on a coloured burst, faint navy on a light one (white rays vanish on white). */
 export const rayColour = (bg: string) => (lum(bg) > 0.8 ? 'rgba(20, 24, 58, 0.09)' : 'rgba(255, 255, 255, 0.2)');

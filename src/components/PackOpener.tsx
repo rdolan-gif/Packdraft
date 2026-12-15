@@ -97,7 +97,11 @@ export function PackOpener({ packNumber, cards, packKey, selectedId, onSelect, r
   const lastTick = useRef(0);
   const timers = useRef<number[]>([]);
   const packRef = useRef<HTMLDivElement>(null);
-  const top = useMemo(() => highestTier(cards), [cards]);
+  // 81-85 (Elite) pulls aren't special: a pack whose best card is Elite opens like a Squad pack (RIP!).
+  const top = useMemo<Tier>(() => {
+    const t = highestTier(cards);
+    return t === 'ELITE' ? 'STANDARD' : t;
+  }, [cards]);
   // The card the reveal is built around: a secret dev card beats everything, then the highest OVR.
   const best = useMemo(() => [...cards].sort((a, b) => Number(b.tier === 'SECRET_DEV') - Number(a.tier === 'SECRET_DEV') || b.ovr - a.ovr)[0], [cards]);
   const secret = top === 'SECRET_DEV';
