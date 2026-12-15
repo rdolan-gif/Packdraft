@@ -657,3 +657,26 @@ export function ageInSeason(born: string | undefined, season: string): number | 
   if (start.getUTCMonth() < b.getUTCMonth() || (start.getUTCMonth() === b.getUTCMonth() && start.getUTCDate() < b.getUTCDate())) age--;
   return age;
 }
+
+// Added by hand for players brought in after the spreadsheet import.
+Object.assign(BORN, {
+  adebayor_emmanuel: '1984-02-26', aina_ola: '1996-10-08', arrizabalaga_kepa: '1994-10-03', babel_ryan: '1986-12-19',
+  barnes_harvey: '1997-12-09', bendtner_nicklas: '1988-01-16', benjani_benjani: '1978-08-13', bissouma_yves: '1996-08-30',
+  boumsong_jeanalain: '1979-12-14', bradley_conor: '2003-07-09', burn_dan: '1992-05-09', cancelo_joao: '1994-05-27',
+  carroll_andy: '1989-01-06', cisse_djibril: '1981-08-12', dejong_nigel: '1984-11-30', delap_liam: '2003-02-08',
+  dia_ali: '1965-08-20', diaby_abou: '1986-05-11', diallo_amad: '2002-07-11', eboue_emmanuel: '1983-06-04',
+  ekitike_hugo: '2002-06-20', elanga_anthony: '2002-04-27', flamini_mathieu: '1984-03-07', garner_james: '2001-03-13',
+  gervinho_gervinho: '1987-05-27', gravenberch_ryan: '2002-05-16', gyokeres_viktor: '1998-06-04', hall_lewis: '2004-09-08',
+  hargreaves_owen: '1981-01-20', havertz_kai: '1999-06-11', henderson_dean: '1997-03-12', hjlund_rasmus: '2003-02-04',
+  hleb_alexander: '1981-05-01', hudsonodoi_callum: '2000-11-07', huijsen_dean: '2005-04-14', hutton_alan: '1984-11-30',
+  iwobi_alex: '1996-05-03', jackson_nicolas: '2001-06-20', januzaj_adnan: '1995-02-05', jones_phil: '1992-02-21',
+  kamara_boubacar: '1999-11-23', karius_loris: '1993-06-22', kerkez_milos: '2003-11-07', kluivert_justin: '1999-05-05',
+  konate_ibrahima: '1999-05-25', leno_bernd: '1992-03-04', lingard_jesse: '1992-12-15', livramento_tino: '2002-11-12',
+  mainoo_kobbie: '2005-04-19', malouda_florent: '1980-06-13', matip_joel: '1991-08-08', mendy_edouard: '1992-03-01',
+  milenkovic_nikola: '1997-10-12', ndiaye_iliman: '2000-03-06', obimikel_john: '1987-04-22', onana_andre: '1996-04-02',
+  oscar_oscar: '1991-09-09', otamendi_nicolas: '1988-02-12', pedro_joao: '2001-09-26', pennant_jermaine: '1983-01-15',
+  reijnders_tijjani: '1998-07-29', richards_micah: '1988-06-24', rosicky_tomas: '1980-10-04', sakho_mamadou: '1990-02-13',
+  shelvey_jonjo: '1992-02-27', sissoko_momo: '1985-01-22', taylor_steven: '1986-01-23', townsend_andros: '1991-07-16',
+  traore_djimi: '1980-03-01', udogie_destiny: '2002-11-28', wharton_adam: '2004-02-06', wirtz_florian: '2003-05-03',
+  xhaka_granit: '1992-09-27', zubimendi_martin: '1999-02-02',
+});

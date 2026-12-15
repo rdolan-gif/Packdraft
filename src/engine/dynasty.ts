@@ -40,8 +40,10 @@ const growth = (age: number) => (age <= 21 ? 3 : age <= 23 ? 2 : age <= 26 ? 1 :
 /** A year older when we have no later real card: rating moves by age, eras shift, 35+ retire. */
 function grownCard(card: PlayerCard): PlayerCard | null {
   if (card.tier === 'SECRET_DEV') return null;
-  const age = ageInSeason(BORN[card.basePlayerId], card.season);
-  if (age == null || age + 1 >= 35) return null;
+  // Unknown birthday: guess from the card's era rather than retiring him.
+  const known = ageInSeason(BORN[card.basePlayerId], card.season);
+  const age = known ?? (card.era === 'RISING STAR' ? 20 : card.era === 'VETERAN' || card.era === 'LEGEND' ? 32 : 27);
+  if (age + 1 >= 35) return null;
   const d = growth(age + 1);
   const ovr = Math.max(70, Math.min(96, card.ovr + d));
   const stat = (v: number) => Math.max(20, Math.min(99, v + d));
