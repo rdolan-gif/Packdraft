@@ -38,6 +38,8 @@ interface Props {
   onOpenCabinet?: () => void;
   /** Set when this was today's Daily Draft. */
   daily?: { number: number; streak: number; text: string };
+  /** Dynasty mode: this season's number in the dynasty, titles so far, and the keep-3 action. */
+  dynasty?: { season: number; titles: number; onContinue: () => void };
 }
 
 export function buildShareText(opts: { summary: SeasonSummary; teamName: string; formationId: FormationId; lineup: Lineup; managerId: ManagerId }) {
@@ -66,7 +68,7 @@ export function buildShareText(opts: { summary: SeasonSummary; teamName: string;
   ].join('\n');
 }
 
-export function SeasonReviewCard({ summary, teamName, formationId, lineup, managerId, rating, savedToVault, onNewRun, onOpenVault, newTrophies = [], onOpenCabinet, daily }: Props) {
+export function SeasonReviewCard({ summary, teamName, formationId, lineup, managerId, rating, savedToVault, onNewRun, onOpenVault, newTrophies = [], onOpenCabinet, daily, dynasty }: Props) {
   const [stamped, setStamped] = useState(false);
   const [copied, setCopied] = useState(false);
   const [dailyShared, setDailyShared] = useState<string | null>(null);
@@ -251,6 +253,12 @@ export function SeasonReviewCard({ summary, teamName, formationId, lineup, manag
                 <RotateCcw className="h-5 w-5" /> DRAFT AGAIN
               </button>
             </div>
+            {dynasty && (
+              <button onClick={dynasty.onContinue} className="btn-cut flex items-center justify-center gap-2 bg-album-blue px-4 py-3 font-display text-xl tracking-wider text-white transition hover:scale-[1.02]">
+                👑 DYNASTY: KEEP 3, PLAY SEASON {dynasty.season + 1}
+                {dynasty.season > 1 && <span className="font-chunky text-sm text-yellow-200">· {dynasty.titles} TITLE{dynasty.titles === 1 ? '' : 'S'} IN {dynasty.season} SEASONS</span>}
+              </button>
+            )}
             <SeasonCardDownload summary={summary} teamName={teamName} formationId={formationId} lineup={lineup} managerId={managerId} rating={rating} dailyNumber={daily?.number} />
             {summary.story && summary.story.length > 0 && <SeasonCardDownload variant="comic" summary={summary} teamName={teamName} formationId={formationId} lineup={lineup} managerId={managerId} rating={rating} dailyNumber={daily?.number} />}
             {savedToVault ? (

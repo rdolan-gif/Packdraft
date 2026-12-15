@@ -28,6 +28,8 @@ import { generatePack, TOTAL_PACKS } from './engine/packGenerator';
 import { buildLeague, buildSummary, ordinal, pickEra, SeasonSim, USER_TEAM_ID } from './engine/seasonSimulator';
 import { loadCareer, loadVault, qualifiesForVault, recordRun, saveToVault, deleteFromVault } from './engine/vault';
 import { sfx } from './engine/soundEffects';
+import { keeperLineup, recordDynasty, type Dynasty } from './engine/dynasty';
+import { DynastyPicker } from './components/DynastyPicker';
 import { goldConfetti, rainbowConfetti } from './engine/fx';
 import type { FormationId, Lineup, ManagerCard, ManagerId, PlayerCard, SeasonSummary, VaultEntry } from './types/game';
 
@@ -96,6 +98,9 @@ export default function App() {
   const [dailyDay, setDailyDay] = useState<string | null>(null);
   const [dailyInfo, setDailyInfo] = useState<{ number: number; streak: number; text: string } | null>(null);
   const [cabinetOpen, setCabinetOpen] = useState(false);
+  // Dynasty mode: the current dynasty (null on a normal run) and whether the keep-3 picker is open.
+  const [dynasty, setDynasty] = useState<Dynasty | null>(null);
+  const [dynastyOpen, setDynastyOpen] = useState(false);
   const [newTrophies, setNewTrophies] = useState<Trophy[]>([]);
   const [trophyCount, setTrophyCount] = useState(() => Object.keys(unlockedTrophies()).length);
   /** Random numbers for one part of the run: seeded on a Daily Draft, truly random otherwise. */
@@ -153,6 +158,40 @@ export default function App() {
     setSim(null);
     setSummary(null);
     setSavedToVault(false);
+    setDynasty(null);
+    setDynastyOpen(false);
+    window.scrollTo({ top: 0 });
+  };
+
+  /** Dynasty: carry the aged keepers into a new season with the same manager, shape and name. */
+  const startDynastySeason = (keepers: Record<string, PlayerCard>) => {
+    if (!managerId || !summary) return;
+    const titles = (dynasty?.titles ?? 0) + (summary.position === 1 ? 1 : 0);
+    const season = (dynasty?.season ?? 1) + 1;
+    const name = teamName.trim() || 'PackDraft XI';
+    recordDynasty(season - 1, titles);
+    const next: Dynasty = { season, titles, teamName: name, managerId, formationId, keepers };
+    const lu = keeperLineup(emptyLineup(formationId), keepers);
+    const kept = Object.values(keepers);
+    const draftedIds = new Set(kept.map((c) => c.basePlayerId));
+    cancelDeal();
+    setDynasty(next);
+    setDynastyOpen(false);
+    setNewTrophies([]);
+    setLineup(lu);
+    setDrafted(draftedIds);
+    setFormationLocked(true);
+    setRerollUsed(false);
+    setSelected(null);
+    setSwapSource(null);
+    setSim(null);
+    setSummary(null);
+    setSavedToVault(false);
+    const first = kept.length + 1;
+    setPackNumber(first);
+    setPhase('draft');
+    dealPack(first, lu, draftedIds, formationId);
+    flash(kept.length ? `Dynasty season ${season}: ${kept.map((c) => `${c.shortName} (${c.season})`).join(', ')} return` : `Dynasty season ${season}: a fresh start`);
     window.scrollTo({ top: 0 });
   };
 
@@ -567,7 +606,11 @@ export default function App() {
             newTrophies={newTrophies}
             onOpenCabinet={() => setCabinetOpen(true)}
             daily={dailyInfo ?? undefined}
+            dynasty={dailyDay ? undefined : { season: dynasty?.season ?? 1, titles: (dynasty?.titles ?? 0) + (summary.position === 1 ? 1 : 0), onContinue: () => setDynastyOpen(true) }}
           />
+        )}
+        {dynastyOpen && phase === 'review' && (
+          <DynastyPicker lineup={lineup} formationId={formationId} season={(dynasty?.season ?? 1) + 1} onClose={() => setDynastyOpen(false)} onStart={startDynastySeason} />
         )}
       </main>
 
