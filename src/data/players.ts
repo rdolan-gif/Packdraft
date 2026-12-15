@@ -1094,7 +1094,7 @@ export const PLAYERS: PlayerCard[] = [
       ['23-24', 'WORLD CLASS', 84, 'RB/CB', 'ARS', 'Full-Back', [78, 58, 76, 76, 82, 78]],
     ]),
   ...player('hyypia_sami', 'Sami Hyypiä', 'Hyypiä', 'Finland',
-    { skinTone: 'pale', hairStyle: 'spiky', hairColor: 'darkbrown', facialHair: 'none', headShape: 'long', expression: 'determined', accessory: 'none', eyes: 'dot', eyeColor: 'blue', brows: 'thin', nose: 'long', mouth: 'thin', jaw: 'narrow', cheeks: 'hollow' },
+    { skinTone: 'pale', hairStyle: 'spiky', hairColor: 'bleached', facialHair: 'none', headShape: 'long', expression: 'determined', accessory: 'none', eyes: 'dot', eyeColor: 'blue', brows: 'thin', nose: 'long', mouth: 'thin', jaw: 'narrow', cheeks: 'hollow' },
     [
       ['01-02', 'WORLD CLASS', 87, 'CB', 'LIV', 'Stopper', [62, 52, 72, 62, 89, 88]],
     ]),
