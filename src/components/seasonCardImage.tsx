@@ -9,8 +9,7 @@ import { gradeLabel, ordinal } from '../engine/seasonSimulator';
 import type { FormationId, Grade, Lineup, ManagerId, PlayerCard, SeasonSummary, TeamRating } from '../types/game';
 import { PlayerCaricature } from './PlayerCaricature';
 import { portraitUrl } from '../data/portraits';
-import { clubCardColours } from '../data/cardColours';
-import { eraColour } from '../data/eraColours';
+import { burstColour, clubCardColours } from '../data/cardColours';
 
 // The downloadable season card: a 1080 x 1350 PNG (Instagram portrait size) drawn on a canvas, in the
 // retro sticker-album look. The XI are drawn as mini trading cards in the same colours as the game's
@@ -176,7 +175,6 @@ function miniCard(ctx: CanvasRenderingContext2D, card: PlayerCard, face: { img: 
   const c = clubCardColours(club);
   const tier = card.tier;
   const foil = tier === 'RISING_WORLD' || tier === 'PRIME_ICON' || tier === 'SECRET_DEV';
-  const category = tier === 'ELITE' ? eraColour(card.era) : eraColour('SQUAD');
   const box =
     tier === 'RISING_WORLD' ? ['#fff3c4', '#5a3d0a', '#5a3d0a', '#ffe08a'] : tier === 'PRIME_ICON' ? ['#ffffff', INK, '#ff6a2b', '#ffffff'] : tier === 'SECRET_DEV' ? [INK, '#ffffff', YELLOW, INK] : [c.band, c.bandFg, c.trim, c.trimFg];
   const [boxBg, boxFg, tabBg, tabFg] = box;
@@ -227,7 +225,7 @@ function miniCard(ctx: CanvasRenderingContext2D, card: PlayerCard, face: { img: 
   if (tier === 'RISING_WORLD') ctx.fillStyle = foilGradient(ctx, GOLD, pw, ph);
   else if (tier === 'PRIME_ICON') ctx.fillStyle = foilGradient(ctx, PEARL, pw, ph);
   else if (tier === 'SECRET_DEV') ctx.fillStyle = '#0b0e16';
-  else ctx.fillStyle = category.mid;
+  else ctx.fillStyle = burstColour(c);
   ctx.fillRect(px, py, pw, ph);
   if (!foil) {
     // sunburst rays and a light centre, like the card's photo window

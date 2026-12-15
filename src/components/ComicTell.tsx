@@ -5,6 +5,8 @@
 import type { CSSProperties } from 'react';
 import type { PlayerCard, Tier } from '../types/game';
 import { eraColour } from '../data/eraColours';
+import { getClub } from '../data/clubs';
+import { burstColour, clubCardColours } from '../data/cardColours';
 
 const INK = '#14183a';
 const BURST =
@@ -75,6 +77,8 @@ function Rays({ a, b }: { a: string; b: string }) {
 
 export function ComicTell({ tier, best }: { tier: Tier; best?: PlayerCard }) {
   const era = best ? eraColour(best.era) : eraColour('SQUAD');
+  // 81-85 pulls burst in the club colours of the card (the category colour scheme is retired)
+  const clubBurst = best ? burstColour(clubCardColours(getClub(best.club))) : era.mid;
 
   if (tier === 'STANDARD')
     return (
@@ -86,10 +90,10 @@ export function ComicTell({ tier, best }: { tier: Tier; best?: PlayerCard }) {
   if (tier === 'ELITE')
     return (
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className="comic-halftone absolute left-1/2 top-1/2 h-[70vmin] w-[70vmin] rounded-full" style={{ ['--dot' as string]: era.mid }} />
+        <div className="comic-halftone absolute left-1/2 top-1/2 h-[70vmin] w-[70vmin] rounded-full" style={{ ['--dot' as string]: clubBurst }} />
         <div className="comic-word relative" style={{ ['--tilt' as string]: '-5deg' }}>
           <div className="absolute inset-[-34px_-44px]" style={{ background: INK, clipPath: BURST, transform: 'translate(7px, 7px)' }} />
-          <div className="absolute inset-[-34px_-44px]" style={{ background: era.mid, clipPath: BURST }} />
+          <div className="absolute inset-[-34px_-44px]" style={{ background: clubBurst, clipPath: BURST }} />
           <div className="relative px-4 font-display text-6xl leading-none sm:text-7xl" style={{ color: '#fff6e0', WebkitTextStroke: `4px ${INK}`, paintOrder: 'stroke fill' }}>
             {best?.era ?? 'ELITE'}!
           </div>

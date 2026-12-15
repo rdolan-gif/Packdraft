@@ -63,3 +63,17 @@ export function clubCardColours(club: { code: string; primary: string; secondary
   const [body, band, trim] = CARD_COLOURS[club.code] ?? [club.primary, club.secondary, club.accent];
   return { body, band, trim, bandFg: textOn(band), trimFg: textOn(trim) };
 }
+
+/**
+ * The colour of the sunburst behind the portrait: one of the club's own colours. `which` picks the
+ * main colour or the second colour; a near-white choice falls back to the other so the rays still show.
+ */
+export function burstColour(c: ClubCardColours, which: 'body' | 'band' = BURST_FROM): string {
+  const first = which === 'body' ? c.body : c.band;
+  const second = which === 'body' ? c.band : c.body;
+  if (lum(first) < 0.85) return first;
+  return lum(second) < 0.85 ? second : c.trim;
+}
+export let BURST_FROM: 'body' | 'band' = 'band';
+/** For design proofs only. */
+export const setBurstFrom = (w: 'body' | 'band') => (BURST_FROM = w);

@@ -11,7 +11,7 @@ import { Crest } from './Crest';
 import { ClubIcon } from './ClubIcon';
 import { Flag } from './Flag';
 import { portraitUrl } from '../data/portraits';
-import { clubCardColours } from '../data/cardColours';
+import { burstColour, clubCardColours } from '../data/cardColours';
 import './tradingCard.css';
 
 export const TIER_LABEL: Record<Tier, string> = {
@@ -110,17 +110,17 @@ export function PlayerCardUI({ card, size = 'md', onClick, selected, dimmed, sho
     ref.current.style.setProperty('--go', '0');
   };
 
-  // Squad and Elite cards: the body in all the club's colours, the photo burst in the category colour
-  // (steel for Squad, the era label's colour for Elite). Gold, Prime and secret keep their foils.
-  const { body, band, trim, bandFg, trimFg } = clubCardColours(club);
-  const category = card.tier === 'ELITE' ? era : eraColour('SQUAD');
+  // Squad and Elite cards: the body, blocks and the sunburst behind the portrait all in the club's colours.
+  // Gold, Prime and secret keep their foils.
+  const cc = clubCardColours(club);
+  const { body, band, trim, bandFg, trimFg } = cc;
   const vars = {
     ['--frame' as string]: body,
     ['--band' as string]: band,
     ['--trim' as string]: trim,
     ['--band-fg' as string]: bandFg,
     ['--trim-fg' as string]: trimFg,
-    ['--bg' as string]: category.mid,
+    ['--bg' as string]: burstColour(cc),
     ['--e1' as string]: era.light,
     ['--e2' as string]: era.mid,
     ['--e3' as string]: era.dark,
