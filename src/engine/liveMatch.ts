@@ -7,6 +7,7 @@ export type LiveEvent =
   | { kind: 'goal'; minute: number; match: number; teamId: string; scorer: string; scorerId: string; assist: string | null; user: boolean }
   | { kind: 'chance'; minute: number; teamId: string; player: string; type: 'save' | 'post' | 'wide' | 'block'; keeper?: string; user: boolean }
   | { kind: 'chatter'; minute: number; text: string }
+  | { kind: 'moment'; minute: number; text: string; shout: string }
   | { kind: 'whistle'; minute: number; type: 'ht' | 'ft' };
 
 export interface LiveMatchweek {
@@ -32,6 +33,7 @@ export function buildLiveMatchweek(sim: SeasonSim, results: MatchResult[]): Live
   const userEnd = Math.max(90 + 2 + Math.floor(Math.random() * 4), ...(user?.goals.map((g) => g.minute) ?? []));
   if (user) {
     user.chances?.forEach((c) => events.push({ kind: 'chance', minute: c.minute, teamId: c.teamId, player: c.playerName, type: c.kind, keeper: c.keeper, user: c.teamId === USER_TEAM_ID }));
+    user.moments?.forEach((mo) => events.push({ kind: 'moment', minute: mo.minute, text: mo.text, shout: mo.shout }));
     const us = sim.teamById[USER_TEAM_ID];
     const them = sim.teamById[user.homeId === USER_TEAM_ID ? user.awayId : user.homeId];
     const busy = new Set(events.map((e) => e.minute));
@@ -42,7 +44,7 @@ export function buildLiveMatchweek(sim: SeasonSim, results: MatchResult[]): Live
   }
   events.push({ kind: 'whistle', minute: 45, type: 'ht' });
   events.push({ kind: 'whistle', minute: userEnd, type: 'ft' });
-  const order = { chatter: 0, chance: 1, goal: 2, whistle: 3 } as const;
+  const order = { chatter: 0, moment: 1, chance: 2, goal: 3, whistle: 4 } as const;
   events.sort((a, b) => a.minute - b.minute || order[a.kind] - order[b.kind]);
   return { mw, results, events, end: Math.max(lastGoal, userEnd), userEnd };
 }

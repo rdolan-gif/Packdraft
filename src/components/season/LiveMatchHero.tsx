@@ -8,7 +8,7 @@ export interface FeedItem {
   key: number;
   minute: number;
   text: string;
-  tone: 'goal' | 'concede' | 'chance' | 'info' | 'whistle' | 'news';
+  tone: 'goal' | 'concede' | 'chance' | 'info' | 'whistle' | 'news' | 'meme';
 }
 
 export interface Celebration {
@@ -42,8 +42,9 @@ const TONE: Record<FeedItem['tone'], string> = {
   info: 'bg-white/[0.04] text-white/75',
   whistle: 'bg-ink-600 text-white font-black',
   news: 'bg-sky-400/10 text-sky-100',
+  meme: 'bg-flare-500 text-ink font-bold ring-2 ring-ink',
 };
-const ICON: Record<FeedItem['tone'], string> = { goal: '⚽', concede: '⚽', chance: '😱', info: '•', whistle: '📣', news: '📡' };
+const ICON: Record<FeedItem['tone'], string> = { goal: '⚽', concede: '⚽', chance: '😱', info: '•', whistle: '📣', news: '📡', meme: '🎭' };
 
 export function LiveMatchHero({ sim, live, minute, momentum, feed, celebration, finished, onSkip, bigMatch }: Props) {
   const r: MatchResult | undefined = live?.results.find((x) => x.involvesUser);

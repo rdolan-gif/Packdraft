@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { goalShout } from '../engine/memeMoments';
 import { FastForward, Pause, Play, Radio, Shield, Swords, Scale, Target, Footprints, Hand, Flame } from 'lucide-react';
 import type { FormationId, Lineup, ManagerId, PlayerCard, PlayerSeasonStats, TableRow, TacticalShout } from '../types/game';
 import { INFORM_BOOST, INFORM_SLOTS, INFORM_WEEKS, ordinal, SeasonSim, TOTAL_MATCHWEEKS, TRANSFER_WINDOW_AFTER, USER_TEAM_ID, type DecisionContext, type TotwPick } from '../engine/seasonSimulator';
@@ -183,7 +184,11 @@ export function SeasonBroadcast({ sim, onFinish, formationId, lineup, managerId,
         else if (e.minute >= 85 && nowUs === them) label = 'LATE EQUALISER!';
         else if (nowUs === them) label = 'EQUALISER!';
         else if (tally === 2) label = 'BRACE!';
-        const card = sim.teamById[USER_TEAM_ID].players.find((p) => p.id === e.scorerId)?.card;
+        const scorer = sim.teamById[USER_TEAM_ID].players.find((p) => p.id === e.scorerId);
+        const card = scorer?.card;
+        // A cult player's goal gets his catchphrase instead of a plain GOAL!
+        const shout = goalShout(scorer);
+        if (label === 'GOAL!' && shout) label = shout;
         pushFeed(e.minute, `GOAL! ${e.scorer}${e.assist ? ` (assist ${e.assist})` : ''}. ${nowUs}-${them}.`, 'goal');
         if (quiet) return 0;
         st.celebration = { key: Date.now(), user: true, minute: e.minute, scorer: e.scorer, assist: e.assist, card, label, teamName: sim.teamById[USER_TEAM_ID].name, colour: '#10b981' };
@@ -214,6 +219,12 @@ export function SeasonBroadcast({ sim, onFinish, formationId, lineup, managerId,
     if (e.kind === 'chatter') {
       pushFeed(e.minute, e.text, 'info');
       return 0;
+    }
+    if (e.kind === 'moment') {
+      pushFeed(e.minute, `${e.shout ? `${e.shout} ` : ''}${e.text}`, 'meme');
+      if (quiet) return 0;
+      sfx.ooh();
+      return 1400 * k;
     }
     if (e.type === 'ht') {
       const { us, them } = scoreAt(45, i);

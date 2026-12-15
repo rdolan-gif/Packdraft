@@ -308,6 +308,14 @@ export interface ChanceEvent {
   keeper?: string;
 }
 
+/** A cult player's moment in your match (or a grim night away at Stoke): shown in the live feed. */
+export interface MomentEvent {
+  minute: number;
+  text: string;
+  shout: string;
+  playerName: string;
+}
+
 export interface MatchResult {
   matchweek: number;
   homeId: string;
@@ -322,6 +330,8 @@ export interface MatchResult {
   xg?: [number, number];
   /** Near misses, generated for your match only. */
   chances?: ChanceEvent[];
+  /** Cult-player moments in your match. */
+  moments?: MomentEvent[];
 }
 
 export interface TableRow {

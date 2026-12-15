@@ -1,5 +1,6 @@
 import { FORMATIONS, positionGroup } from '../data/formations';
 import { RIVAL_TEAMS, type RivalPlayer } from '../data/rivalTeams';
+import { planMoments } from './memeMoments';
 import type {
   ChanceEvent,
   FormationId,
@@ -502,6 +503,12 @@ export class SeasonSim {
     let hg = 0;
     let ag = 0;
     const stoppage = 2 + Math.floor(this.rng() * 4);
+    // Cult-player moments in your match: planned up front so the simulation can honour them.
+    const userTeam = userIsHome ? home : away;
+    const oppTeam = userIsHome ? away : home;
+    const moments = involvesUser ? planMoments({ users: userTeam.players, oppName: oppTeam.name, away: !userIsHome, matchweek: mw, rng: this.rng }) : [];
+    let userMul = 1;
+    let oppMul = 1;
     const fergie = this.managerId === 'fergie_time' && involvesUser;
     for (let m = 1; m <= 90 + stoppage; m++) {
       // slightly more goals late on
@@ -526,6 +533,30 @@ export class SeasonSim {
           else pa *= 2;
         }
       }
+      for (const mo of moments) {
+        if (mo.minute !== m) continue;
+        if (mo.effect === 'red') userMul *= 0.7;
+        else if (mo.effect === 'inspired') oppMul *= 0.8;
+        else if (mo.effect === 'storm') userMul *= 0.85;
+        else if (mo.effect === 'gift') {
+          if (userIsHome) ag++;
+          else hg++;
+          goals.push(this.makeGoal(oppTeam, m));
+        } else if (mo.effect === 'screamer' && mo.player) {
+          if (userIsHome) hg++;
+          else ag++;
+          goals.push({ minute: m, scorerId: mo.player.id, scorerName: mo.player.name, assistId: null, assistName: null, teamId: userTeam.id });
+        }
+      }
+      if (involvesUser) {
+        if (userIsHome) {
+          ph *= userMul;
+          pa *= oppMul;
+        } else {
+          pa *= userMul;
+          ph *= oppMul;
+        }
+      }
       if (this.rng() < ph) {
         hg++;
         goals.push(this.makeGoal(home, m));
@@ -536,6 +567,7 @@ export class SeasonSim {
       }
     }
     const result: MatchResult = { matchweek: mw, homeId, awayId, homeGoals: hg, awayGoals: ag, goals, headline: null, involvesUser, shout, xg: [lh, la] };
+    if (moments.length) result.moments = moments.map(({ minute, text, shout: sh, playerName }) => ({ minute, text, shout: sh, playerName }));
     if (involvesUser) result.chances = this.makeChances(home, away, lh, la, goals, 90 + stoppage);
     result.headline = this.headline(result);
     return result;
