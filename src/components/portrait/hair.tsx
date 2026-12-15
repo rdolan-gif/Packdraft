@@ -233,7 +233,21 @@ export function hairLayers(ctx: HairCtx): { back: ReactNode; front: ReactNode; f
 
   // A neat short cut (as in the Flow portraits): tight to the skull at the sides, a little textured volume
   // swept up on top, small tufts rather than big locks, and a hairline that shows the forehead.
-  const short: MassOpts = { thick: 1.4, lift: 4.4, locks: 17, len: [1, 2.2], lean: 0.25, sharp: 0.6, hairline: 8.5, sideDown: -7.5, sideburn: true, fringe: { count: 3, len: [0.9, 1.8], lean: -0.5 } };
+  // per-player variation in the cut: height on top, hairline, side length and which way it's swept
+  const hv = rng(ctx.seed ^ 0x5bd1);
+  const hvv = (a: number, b: number) => a + (b - a) * hv();
+  const sweep = hv() < 0.5 ? -1 : 1;
+  // "short" covers most players, so it comes in four distinct cuts, picked per player, each with its own jitter:
+  // a close crop, a spiky top, a swept fringe and a textured crop.
+  const cut = Math.floor(hv() * 4);
+  const short: MassOpts =
+    cut === 0
+      ? { thick: hvv(0.9, 1.3), lift: hvv(1.2, 2.2), locks: 20, len: [0.5, hvv(0.8, 1.2)], lean: sweep * 0.2, sharp: 0.5, hairline: hvv(6.5, 9.5), sideDown: hvv(-10, -7), sideburn: true }
+      : cut === 1
+        ? { thick: hvv(1.2, 1.6), lift: hvv(4.8, 6.8), locks: 13 + Math.floor(hvv(0, 4)), len: [hvv(1.8, 2.4), hvv(3, 4)], lean: sweep * hvv(0, 0.15), sharp: 0.9, hairline: hvv(6.5, 9), sideDown: hvv(-10, -7), sideburn: true }
+        : cut === 2
+          ? { thick: hvv(1.8, 2.4), lift: hvv(2.4, 3.6), locks: 12, len: [1, hvv(1.6, 2.2)], lean: sweep * hvv(0.4, 0.7), sharp: 0.55, hairline: hvv(10, 12.5), sideDown: hvv(-7, -4), sideburn: true, fringe: { count: 4 + Math.floor(hvv(0, 3)), len: [hvv(2, 2.8), hvv(3.4, 4.6)], lean: -sweep * hvv(0.5, 0.8) } }
+          : { thick: hvv(1.2, 2.1), lift: hvv(2.8, 5.8), locks: 15 + Math.floor(hvv(0, 5)), len: [hvv(0.8, 1.2), hvv(1.8, 3)], lean: sweep * hvv(0.12, 0.5), sharp: hvv(0.45, 0.75), hairline: hvv(6, 11.5), sideDown: hvv(-10, -4.5), sideburn: true, fringe: { count: 2 + Math.floor(hvv(0, 5)), len: [0.9, hvv(1.4, 3.6)], lean: -sweep * hvv(0.3, 0.6) } };
 
   let back: ReactNode = null;
   let front: ReactNode = null;
