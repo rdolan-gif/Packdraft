@@ -116,3 +116,60 @@ export function albumSection(c: PlayerCard): string {
   if (c.era === 'CULT HERO') return `CULT HERO-${c.decade}`;
   return ALBUM_SECTIONS.some((s) => s.id === c.era) ? c.era : 'SQUAD';
 }
+
+// ───────────────────────────── swap shop ─────────────────────────────
+// Trade spare stickers ("got got") for a pack of album stickers with a guaranteed rare.
+
+export interface SwapOffer {
+  id: 'gold' | 'prime';
+  cost: number;
+  title: string;
+  blurb: string;
+  guarantee: 'RISING_WORLD' | 'PRIME_ICON';
+}
+
+export const SWAP_OFFERS: SwapOffer[] = [
+  { id: 'gold', cost: 5, title: 'GOLD SWAP', blurb: '5 stickers, one guaranteed gold.', guarantee: 'RISING_WORLD' },
+  { id: 'prime', cost: 15, title: 'PRIME SWAP', blurb: '5 stickers, one guaranteed Prime Icon.', guarantee: 'PRIME_ICON' },
+];
+
+export function spareCount(b = loadBook()) {
+  return Object.values(b.spares).reduce((a, n) => a + n, 0);
+}
+
+/**
+ * Spend spares (the most-duplicated first) for a 5-sticker swap pack: one guaranteed card of the offer's
+ * tier plus four album stickers, leaning towards ones you haven't got. Sticks them in and returns them.
+ */
+export function swapForPack(offer: SwapOffer, rng: () => number = Math.random): { cards: PlayerCard[]; fresh: Set<string> } | null {
+  const b = loadBook();
+  if (spareCount(b) < offer.cost) return null;
+  let left = offer.cost;
+  const byCount = Object.entries(b.spares).sort((x, y) => y[1] - x[1]);
+  for (const [id, n] of byCount) {
+    if (!left) break;
+    const take = Math.min(n, left);
+    left -= take;
+    if (n - take > 0) b.spares[id] = n - take;
+    else delete b.spares[id];
+  }
+  save(b);
+  const pickFrom = (pool: PlayerCard[], taken: Set<string>) => {
+    const open = pool.filter((c) => !taken.has(c.basePlayerId));
+    const missing = open.filter((c) => !b.pulled[c.id]);
+    const from = missing.length && rng() < 0.65 ? missing : open;
+    return from[Math.floor(rng() * from.length)];
+  };
+  const taken = new Set<string>();
+  const cards: PlayerCard[] = [];
+  const star = pickFrom(ALBUM_CARDS.filter((c) => c.tier === offer.guarantee), taken);
+  taken.add(star.basePlayerId);
+  for (let i = 0; i < 4; i++) {
+    const c = pickFrom(ALBUM_CARDS.filter((x) => x.tier !== 'PRIME_ICON' || rng() < 0.15), taken);
+    taken.add(c.basePlayerId);
+    cards.push(c);
+  }
+  cards.push(star); // the rare comes last
+  const fresh = new Set(recordPulled(cards.map((c) => c.id)));
+  return { cards, fresh };
+}

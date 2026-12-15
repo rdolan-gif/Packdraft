@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { SwapShop } from './SwapShop';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { PLAYERS, PLAYERS_BY_ID } from '../data/players';
 import { getClub } from '../data/clubs';
 import { CATCHPHRASES } from '../data/catchphrases';
 import { BORN, ageInSeason } from '../data/births';
 import { TIER_RANK } from '../engine/packGenerator';
-import { ALBUM_CARDS, ALBUM_SECTIONS, albumSection, loadBook, type AlbumSection } from '../engine/stickerBook';
+import { spareCount, ALBUM_CARDS, ALBUM_SECTIONS, albumSection, loadBook, type AlbumSection } from '../engine/stickerBook';
 import { sfx } from '../engine/soundEffects';
 import type { PlayerCard, Tier } from '../types/game';
 import { PlayerCardUI } from './PlayerCardUI';
@@ -106,7 +107,10 @@ function paginate(cells: Cell[], cols: number, bannerRows: number, rows: number)
 // ───────────────────────────── the album ─────────────────────────────
 
 export function StickerBookModal({ onClose }: { onClose: () => void }) {
-  const book = useMemo(loadBook, []);
+  const [bookVer, setBookVer] = useState(0);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const book = useMemo(loadBook, [bookVer]);
+  const [shop, setShop] = useState(false);
   const has = useCallback((c: PlayerCard) => !!book.pulled[c.id], [book]);
   const layout = useLayout();
   const [profile, setProfile] = useState<PlayerCard | null>(null);
@@ -298,6 +302,9 @@ export function StickerBookModal({ onClose }: { onClose: () => void }) {
           <button onClick={() => goPage(firstPageOf['__honours'])} className="hdr-btn hidden sm:flex">
             HONOURS
           </button>
+          <button onClick={() => setShop(true)} className="hdr-btn flex !bg-flare-500">
+            SWAP SHOP <span className="rounded-full bg-album-red px-1.5 text-[11px] text-white">{spareCount(book)}</span>
+          </button>
           <div className="ml-auto flex items-center gap-2">
             <span className="hidden font-chunky text-sm text-album-cream sm:inline">COLLECTED</span>
             <div className="hidden h-6 w-40 overflow-hidden rounded-full border-[3px] border-ink bg-album-cream sm:block lg:w-56">
@@ -347,6 +354,7 @@ export function StickerBookModal({ onClose }: { onClose: () => void }) {
       </div>
 
       {profile && <StickerProfile card={profile} book={book} number={numberOf[profile.id]} onClose={() => setProfile(null)} />}
+      {shop && <SwapShop onClose={() => setShop(false)} onSwapped={() => setBookVer((v) => v + 1)} />}
     </div>
   );
 }
