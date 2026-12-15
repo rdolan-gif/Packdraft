@@ -36,7 +36,7 @@ const star = (cx: number, cy: number, r: number, fill: string) => {
     const rr = i % 2 ? r * 0.42 : r;
     return `${(cx + Math.cos(a) * rr).toFixed(2)},${(cy + Math.sin(a) * rr).toFixed(2)}`;
   }).join(' ');
-  return <polygon points={pts} fill={fill} />;
+  return <polygon key={`${cx},${cy}`} points={pts} fill={fill} />;
 };
 const sun = (cx: number, cy: number, r: number) => (
   <g>
