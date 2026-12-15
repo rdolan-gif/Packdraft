@@ -2,6 +2,7 @@ import { FORMATIONS, positionGroup } from '../data/formations';
 import { ALL_RIVALS, type RivalPlayer } from '../data/rivalTeams';
 import { planMoments } from './memeMoments';
 import type {
+  StoryBeat,
   ChanceEvent,
   FormationId,
   GoalEvent,
@@ -925,7 +926,10 @@ export function buildSummary(sim: SeasonSim, formationId: FormationId, lineup: L
   // Scout's verdict: one of four scouts, leading with the season's most remarkable story.
   const { verdict, scout } = scoutVerdict({ sim, userTeamId: USER_TEAM_ID, formationId, lineup, rating, grade, position, record, table, userStats, bestStreak });
 
+  const story = buildStory(sim, position, grade, mvp ? cardById[mvp.id] ?? null : null, biggestWin, worstLoss);
+
   return {
+    story,
     grade,
     position,
     record,
@@ -956,4 +960,57 @@ export function buildSummary(sim: SeasonSim, formationId: FormationId, lineup: L
     biggestWin,
     worstLoss,
   };
+}
+
+/** The season comic strip: opener, the big moment, the low point and the finale. */
+function buildStory(sim: SeasonSim, position: number, grade: Grade, mvpCard: PlayerCard | null, biggestWin: MatchResult | null, worstLoss: MatchResult | null): StoryBeat[] {
+  const opp = (r: MatchResult) => sim.teamById[r.homeId === USER_TEAM_ID ? r.awayId : r.homeId];
+  const score = (r: MatchResult) => (r.homeId === USER_TEAM_ID ? `${r.homeGoals}-${r.awayGoals}` : `${r.awayGoals}-${r.homeGoals}`);
+  const venue = (r: MatchResult) => (r.homeId === USER_TEAM_ID ? 'at home to' : 'away at');
+  const ours = (r: MatchResult) => r.goals.filter((g) => g.teamId === USER_TEAM_ID);
+  const beats: StoryBeat[] = [];
+
+  const first = sim.userResult(0);
+  if (first) {
+    const d = (first.homeId === USER_TEAM_ID ? 1 : -1) * (first.homeGoals - first.awayGoals);
+    const scorer = ours(first)[0];
+    beats.push({
+      kind: 'opener',
+      matchweek: 1,
+      caption: 'MATCHWEEK 1',
+      word: d > 0 ? 'KICK-OFF!' : d === 0 ? 'HONOURS EVEN' : 'UH-OH...',
+      text: `${d > 0 ? 'Won' : d === 0 ? 'Drew' : 'Lost'} ${score(first)} ${venue(first)} ${opp(first).name}${scorer ? `. ${scorer.scorerName} with the first goal.` : '.'}`,
+      // no scorer? the side's best player stars in the opener
+      cardId: scorer?.scorerId ?? [...sim.teamById[USER_TEAM_ID].players].filter((p) => p.card).sort((a, b) => b.card!.ovr - a.card!.ovr)[0]?.id,
+    });
+  }
+
+  // The big moment: a cult player's moment if there was one, otherwise the biggest win.
+  let moment: StoryBeat | null = null;
+  sim.results.forEach((_, i) => {
+    const r = sim.userResult(i);
+    const mo = r?.moments?.[0];
+    if (r && mo && !moment) {
+      const player = sim.teamById[USER_TEAM_ID].players.find((p) => p.name === mo.playerName);
+      moment = { kind: 'moment', matchweek: r.matchweek, caption: `MATCHWEEK ${r.matchweek}`, word: mo.shout || 'WHAT?!', text: mo.text, cardId: player?.id };
+    }
+  });
+  if (moment) beats.push(moment);
+  else if (biggestWin) {
+    const b = biggestWin as MatchResult;
+    const top = ours(b)[0];
+    beats.push({ kind: 'win', matchweek: b.matchweek, caption: `MATCHWEEK ${b.matchweek}`, word: 'WHAM!', text: `${score(b)} ${venue(b)} ${opp(b).name}. A thrashing.`, cardId: top?.scorerId });
+  }
+
+  if (worstLoss) {
+    const w = worstLoss as MatchResult;
+    beats.push({ kind: 'loss', matchweek: w.matchweek, caption: `MATCHWEEK ${w.matchweek}`, word: 'OUCH!', text: `Beaten ${score(w)} ${venue(w)} ${opp(w).name}. We don't talk about it.` });
+  } else if (biggestWin && moment) {
+    const b = biggestWin as MatchResult;
+    beats.push({ kind: 'win', matchweek: b.matchweek, caption: `MATCHWEEK ${b.matchweek}`, word: 'WHAM!', text: `${score(b)} ${venue(b)} ${opp(b).name}. A thrashing.`, cardId: ours(b)[0]?.scorerId });
+  }
+
+  const word = position === 1 ? 'CHAMPIONS!' : position <= 4 ? 'TOP FOUR!' : position >= 18 ? 'RELEGATED!' : position <= 7 ? 'EUROPE!' : 'MID-TABLE';
+  beats.push({ kind: 'finale', matchweek: 38, caption: 'FULL-TIME', word, text: `Finished ${ordinal(position)}. Grade ${grade}.${mvpCard ? ` Player of the season: ${mvpCard.shortName}.` : ''}`, cardId: mvpCard?.id });
+  return beats.slice(0, 4);
 }

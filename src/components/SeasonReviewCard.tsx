@@ -252,6 +252,7 @@ export function SeasonReviewCard({ summary, teamName, formationId, lineup, manag
               </button>
             </div>
             <SeasonCardDownload summary={summary} teamName={teamName} formationId={formationId} lineup={lineup} managerId={managerId} rating={rating} dailyNumber={daily?.number} />
+            {summary.story && summary.story.length > 0 && <SeasonCardDownload variant="comic" summary={summary} teamName={teamName} formationId={formationId} lineup={lineup} managerId={managerId} rating={rating} dailyNumber={daily?.number} />}
             {savedToVault ? (
               <button onClick={onOpenVault} className="flex items-center justify-center gap-2 rounded-xl border border-yellow-300/60 bg-yellow-300/10 px-4 py-2 text-sm font-black uppercase tracking-wider text-yellow-200 hover:bg-yellow-300/20">
                 <Trophy className="h-4 w-4" /> Immortalised in the 38-0 Trophy Vault. View it.

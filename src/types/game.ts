@@ -384,6 +384,20 @@ export interface SimTeam {
 
 export type Grade = 'S+' | 'S' | 'A' | 'B' | 'C' | 'D' | 'F';
 
+/** One panel of the season comic strip. */
+export interface StoryBeat {
+  kind: 'opener' | 'moment' | 'win' | 'loss' | 'finale';
+  matchweek: number;
+  /** Caption box text, e.g. "MATCHWEEK 1". */
+  caption: string;
+  /** The big comic word. */
+  word: string;
+  /** One line under the art. */
+  text: string;
+  /** Card id of the player the panel features (one of yours), if any. */
+  cardId?: string;
+}
+
 export interface SeasonSummary {
   grade: Grade;
   position: number;
@@ -410,6 +424,8 @@ export interface SeasonSummary {
   tacticalRating: number;
   biggestWin: MatchResult | null;
   worstLoss: MatchResult | null;
+  /** Four beats for the season comic strip. */
+  story?: StoryBeat[];
 }
 
 // ───────────────────────────── Vault ─────────────────────────────

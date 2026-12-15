@@ -2,20 +2,22 @@ import { useState } from 'react';
 import { Download, ImageIcon, Loader2, Share2, X } from 'lucide-react';
 import { sfx } from '../engine/soundEffects';
 import { drawSeasonCard, seasonCardFileName, type SeasonCardData } from './seasonCardImage';
+import { drawSeasonComic, seasonComicFileName } from './seasonComicImage';
 
 /** "Download season card" button: draws the PNG, shows a preview, then saves or shares it. */
-export function SeasonCardDownload(props: SeasonCardData) {
+export function SeasonCardDownload({ variant = 'card', ...props }: SeasonCardData & { variant?: 'card' | 'comic' }) {
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<{ url: string; blob: Blob } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const fileName = seasonCardFileName(props.teamName);
+  const comic = variant === 'comic';
+  const fileName = comic ? seasonComicFileName(props.teamName) : seasonCardFileName(props.teamName);
 
   const make = async () => {
     setBusy(true);
     setError(null);
     sfx.click();
     try {
-      const canvas = await drawSeasonCard(props);
+      const canvas = await (comic ? drawSeasonComic(props) : drawSeasonCard(props));
       const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/png'));
       if (!blob) throw new Error('no image');
       setPreview({ url: canvas.toDataURL('image/png'), blob });
@@ -57,9 +59,9 @@ export function SeasonCardDownload(props: SeasonCardData) {
       <button
         onClick={make}
         disabled={busy}
-        className="btn-cut flex items-center justify-center gap-2 bg-album-blue px-4 py-2.5 text-xl text-white disabled:opacity-60"
+        className={`btn-cut flex items-center justify-center gap-2 px-4 py-2.5 text-xl disabled:opacity-60 ${comic ? 'bg-flare-500 text-ink' : 'bg-album-blue text-white'}`}
       >
-        {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImageIcon className="h-5 w-5" />} {busy ? 'DRAWING YOUR CARD…' : 'DOWNLOAD SEASON CARD'}
+        {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImageIcon className="h-5 w-5" />} {busy ? (comic ? 'DRAWING YOUR COMIC…' : 'DRAWING YOUR CARD…') : comic ? 'SEASON COMIC STRIP' : 'DOWNLOAD SEASON CARD'}
       </button>
       {error && <div className="text-center text-xs text-rose-300">{error}</div>}
 
@@ -69,7 +71,7 @@ export function SeasonCardDownload(props: SeasonCardData) {
             <button onClick={() => setPreview(null)} className="absolute -right-1 -top-1 z-10 rounded-full bg-ink/95 p-2 text-white hover:bg-black" aria-label="Close preview">
               <X className="h-5 w-5" />
             </button>
-            <img src={preview.url} alt="Your season card" className="max-h-[72vh] w-full rounded-2xl object-contain shadow-[6px_6px_0_#0b0e24]" />
+            <img src={preview.url} alt={comic ? "Your season comic strip" : "Your season card"} className="max-h-[72vh] w-full rounded-2xl object-contain shadow-[6px_6px_0_#0b0e24]" />
             <div className="flex gap-2">
               <button onClick={download} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-flare-500 px-4 py-3 font-display text-xl tracking-wider text-black hover:bg-flare-400">
                 <Download className="h-5 w-5" /> SAVE IMAGE

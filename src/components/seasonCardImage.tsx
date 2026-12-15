@@ -27,13 +27,13 @@ export interface SeasonCardData {
 
 const W = 1080;
 const H = 1350;
-const DISPLAY = 'Bangers, Impact, sans-serif';
-const BODY = 'Archivo, Arial, sans-serif';
-const CHUNKY = "'Luckiest Guy', Bangers, Impact, sans-serif";
-const INK = '#14183a';
-const CREAM = '#fff6e0';
-const YELLOW = '#ffd400';
-const RED = '#e62e2d';
+export const DISPLAY = 'Bangers, Impact, sans-serif';
+export const BODY = 'Archivo, Arial, sans-serif';
+export const CHUNKY = "'Luckiest Guy', Bangers, Impact, sans-serif";
+export const INK = '#14183a';
+export const CREAM = '#fff6e0';
+export const YELLOW = '#ffd400';
+export const RED = '#e62e2d';
 // The comic starburst used across the game (the crest, the grade stamp).
 const BURST = [[50, 0], [61, 18], [82, 10], [80, 32], [100, 40], [85, 56], [96, 76], [74, 78], [68, 100], [50, 88], [32, 100], [26, 78], [4, 76], [15, 56], [0, 40], [20, 32], [18, 10], [39, 18]];
 
@@ -57,7 +57,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 /** The card's Flow portrait, or the drawn caricature when it has none. */
-async function faceImage(card: PlayerCard): Promise<{ img: HTMLImageElement; flow: boolean }> {
+export async function faceImage(card: PlayerCard): Promise<{ img: HTMLImageElement; flow: boolean }> {
   const url = portraitUrl(card.id);
   if (url) {
     try {
@@ -101,7 +101,7 @@ function portraitImage(card: PlayerCard): Promise<HTMLImageElement> {
   });
 }
 
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+export function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -112,7 +112,7 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 }
 
 
-function burstPath(ctx: CanvasRenderingContext2D, cx: number, cy: number, w: number, h: number) {
+export function burstPath(ctx: CanvasRenderingContext2D, cx: number, cy: number, w: number, h: number) {
   ctx.beginPath();
   BURST.forEach(([px, py], i) => {
     const x = cx - w / 2 + (px / 100) * w;
@@ -124,7 +124,7 @@ function burstPath(ctx: CanvasRenderingContext2D, cx: number, cy: number, w: num
 }
 
 /** Comic text: navy outline under the fill, with an optional hard offset shadow. */
-function comicText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, fill: string, stroke: number, shadow = 0) {
+export function comicText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, fill: string, stroke: number, shadow = 0) {
   ctx.lineJoin = 'round';
   if (shadow) {
     ctx.lineWidth = stroke;
@@ -143,7 +143,7 @@ function comicText(ctx: CanvasRenderingContext2D, text: string, x: number, y: nu
 }
 
 /** A printed album panel: flat fill, navy outline and a hard navy shadow. */
-function panel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, fill: string | CanvasGradient, shadow = 6, line = 4) {
+export function panel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, fill: string | CanvasGradient, shadow = 6, line = 4) {
   if (shadow) {
     ctx.fillStyle = INK;
     roundRect(ctx, x + shadow, y + shadow, w, h, r);
@@ -170,7 +170,7 @@ const RAINBOW = ['#ff4d6d', '#ffb703', '#f7f052', '#3ddc97', '#3aa0ff', '#a46bff
  * A mini trading card, drawn like the game's small cards: drawn at the card's 230 x 336 design size
  * and scaled, with the photo window, rating block, position tab and a name sash over the photo.
  */
-function miniCard(ctx: CanvasRenderingContext2D, card: PlayerCard, face: { img: HTMLImageElement; flow: boolean } | null, x: number, y: number, w: number) {
+export function miniCard(ctx: CanvasRenderingContext2D, card: PlayerCard, face: { img: HTMLImageElement; flow: boolean } | null, x: number, y: number, w: number) {
   const club = getClub(card.club);
   const c = clubCardColours(club);
   const tier = card.tier;
@@ -313,7 +313,7 @@ function miniCard(ctx: CanvasRenderingContext2D, card: PlayerCard, face: { img: 
 }
 
 /** Shrink the font until the text fits the width. */
-function fitText(ctx: CanvasRenderingContext2D, text: string, maxW: number, size: number, family: string, weight = '') {
+export function fitText(ctx: CanvasRenderingContext2D, text: string, maxW: number, size: number, family: string, weight = '') {
   let s = size;
   do {
     ctx.font = `${weight || (family === DISPLAY ? '400' : '')} ${s}px ${family}`.trim();
@@ -324,7 +324,7 @@ function fitText(ctx: CanvasRenderingContext2D, text: string, maxW: number, size
 }
 
 /** Word-wrap into at most maxLines lines (the last one gets an ellipsis if cut). */
-function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number, maxLines: number): string[] {
+export function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number, maxLines: number): string[] {
   const words = text.split(/\s+/);
   const lines: string[] = [];
   let line = '';
