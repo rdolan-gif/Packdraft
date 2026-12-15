@@ -9,7 +9,7 @@ import { gradeLabel, ordinal } from '../engine/seasonSimulator';
 import type { FormationId, Grade, Lineup, ManagerId, PlayerCard, SeasonSummary, TeamRating } from '../types/game';
 import { PlayerCaricature } from './PlayerCaricature';
 import { portraitUrl } from '../data/portraits';
-import { burstColour, clubCardColours } from '../data/cardColours';
+import { burstColour, clubCardColours, rayColour } from '../data/cardColours';
 
 // The downloadable season card: a 1080 x 1350 PNG (Instagram portrait size) drawn on a canvas, in the
 // retro sticker-album look. The XI are drawn as mini trading cards in the same colours as the game's
@@ -236,7 +236,7 @@ function miniCard(ctx: CanvasRenderingContext2D, card: PlayerCard, face: { img: 
     glow.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = glow;
     ctx.fillRect(px, py, pw, ph);
-    ctx.fillStyle = 'rgba(255,255,255,.2)';
+    ctx.fillStyle = rayColour(burstColour(c));
     for (let i = 0; i < 20; i++) {
       const a = (i / 20) * Math.PI * 2;
       ctx.beginPath();

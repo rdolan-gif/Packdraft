@@ -151,7 +151,7 @@
   outline: 3px solid #fff;
   outline-offset: -6px;
   background:
-    repeating-conic-gradient(from 0deg at 50% 62%, rgba(255, 255, 255, 0.2) 0 9deg, transparent 9deg 18deg),
+    repeating-conic-gradient(from 0deg at 50% 62%, var(--ray, rgba(255, 255, 255, 0.2)) 0 9deg, transparent 9deg 18deg),
     radial-gradient(circle at 50% 62%, color-mix(in srgb, var(--bg) 55%, white), var(--bg) 75%);
 }
 .tc-tiny .tc-photo { height: 268px; }

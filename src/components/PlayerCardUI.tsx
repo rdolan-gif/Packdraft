@@ -11,7 +11,7 @@ import { Crest } from './Crest';
 import { ClubIcon } from './ClubIcon';
 import { Flag } from './Flag';
 import { portraitUrl } from '../data/portraits';
-import { burstColour, clubCardColours } from '../data/cardColours';
+import { burstColour, clubCardColours, rayColour } from '../data/cardColours';
 import './tradingCard.css';
 
 export const TIER_LABEL: Record<Tier, string> = {
@@ -121,6 +121,7 @@ export function PlayerCardUI({ card, size = 'md', onClick, selected, dimmed, sho
     ['--band-fg' as string]: bandFg,
     ['--trim-fg' as string]: trimFg,
     ['--bg' as string]: burstColour(cc),
+    ['--ray' as string]: rayColour(burstColour(cc)),
     ['--e1' as string]: era.light,
     ['--e2' as string]: era.mid,
     ['--e3' as string]: era.dark,
