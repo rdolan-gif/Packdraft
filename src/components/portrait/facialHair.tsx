@@ -61,7 +61,7 @@ export function facialHair(ctx: Ctx): ReactNode {
         const yy = between(r, g.m + 1, g.c + 1);
         const nearMouth = Math.abs(x - 50) < 9 && yy > y - 7;
         if (!nearMouth && r() < 0.35) continue;
-        strokes.push(<circle key={i} cx={x.toFixed(2)} cy={yy.toFixed(2)} r={nearMouth ? 0.42 : 0.34} fill={tone.sh} opacity="0.8" />);
+        strokes.push(<circle key={i} cx={x.toFixed(2)} cy={yy.toFixed(2)} r={nearMouth ? 0.3 : 0.24} fill={tone.sh} opacity="0.55" />);
       }
       return (
         <g>

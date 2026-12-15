@@ -100,9 +100,9 @@ export const MOUTH_STYLES: Record<MouthStyle, { w: number; full: number; corner:
 };
 export const JAW_STYLES: Record<JawStyle, { jaw: number; chin: number; line?: boolean }> = {
   tapered: { jaw: 0.85, chin: 0.8 },
-  square: { jaw: 1.3, chin: 1.45 },
-  round: { jaw: 1.08, chin: 1.3 },
-  strong: { jaw: 1.25, chin: 1.2, line: true },
+  square: { jaw: 1.14, chin: 1.25 },
+  round: { jaw: 1.04, chin: 1.2 },
+  strong: { jaw: 1.12, chin: 1.12, line: true },
   narrow: { jaw: 0.72, chin: 0.7 },
   pointed: { jaw: 0.8, chin: 0.55 },
 };
