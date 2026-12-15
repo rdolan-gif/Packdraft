@@ -1,5 +1,5 @@
 import { FORMATIONS, positionGroup } from '../data/formations';
-import { RIVAL_TEAMS, type RivalPlayer } from '../data/rivalTeams';
+import { ALL_RIVALS, type RivalPlayer } from '../data/rivalTeams';
 import { planMoments } from './memeMoments';
 import type {
   ChanceEvent,
@@ -24,6 +24,8 @@ import { PLAYERS } from '../data/players';
 import { scoutVerdict } from './scoutVerdict';
 
 export const USER_TEAM_ID = 'USER';
+/** Rival clubs in a season's league (plus you makes 20). */
+export const LEAGUE_RIVALS = 19;
 export const TOTAL_MATCHWEEKS = 38;
 export const BIG_MATCH_WEEKS = [19, 38];
 /** The January transfer window opens after this many matchweeks. */
@@ -209,8 +211,10 @@ export function buildLeague(opts: {
 }): SimTeam[] {
   const rng = opts.rng ?? Math.random;
   const era = LEAGUE_ERAS[opts.era ?? 'tens'];
-  const mean = RIVAL_TEAMS.reduce((a, t) => a + t.strength, 0) / RIVAL_TEAMS.length;
-  const elite = new Set([...RIVAL_TEAMS].sort((a, b) => b.strength - a.strength).slice(0, 4).map((t) => t.code));
+  // A fresh league every season: 19 rivals drawn at random from every club in the game.
+  const league = shuffle([...ALL_RIVALS], rng).slice(0, LEAGUE_RIVALS);
+  const mean = league.reduce((a, t) => a + t.strength, 0) / league.length;
+  const elite = new Set([...league].sort((a, b) => b.strength - a.strength).slice(0, 4).map((t) => t.code));
   const drafted = new Set(Object.values(opts.lineup).filter(Boolean).map((c) => c!.basePlayerId));
   const user: SimTeam = {
     id: USER_TEAM_ID,
@@ -223,7 +227,7 @@ export function buildLeague(opts: {
     isUser: true,
     players: userPlayers(opts.formationId, opts.lineup),
   };
-  const rivals: SimTeam[] = RIVAL_TEAMS.map((t) => {
+  const rivals: SimTeam[] = league.map((t) => {
     const s = mean + (t.strength - mean) * era.spread + (elite.has(t.code) ? era.eliteBoost : 0) + (rng() * 3 - 1.5);
     const tilt = t.style === 'attack' ? 1.2 : t.style === 'defensive' ? -1.2 : 0;
     const club = getClub(t.code);
@@ -506,7 +510,7 @@ export class SeasonSim {
     // Cult-player moments in your match: planned up front so the simulation can honour them.
     const userTeam = userIsHome ? home : away;
     const oppTeam = userIsHome ? away : home;
-    const moments = involvesUser ? planMoments({ users: userTeam.players, oppName: oppTeam.name, away: !userIsHome, matchweek: mw, rng: this.rng }) : [];
+    const moments = involvesUser ? planMoments({ users: userTeam.players, oppName: oppTeam.name, oppId: oppTeam.id, away: !userIsHome, matchweek: mw, rng: this.rng }) : [];
     let userMul = 1;
     let oppMul = 1;
     const fergie = this.managerId === 'fergie_time' && involvesUser;

@@ -1,4 +1,6 @@
 import type { Position } from '../types/game';
+import { CLUBS, getClub } from './clubs';
+import { PLAYERS } from './players';
 
 export interface RivalPlayer {
   id: string; // basePlayerId convention (surname_firstname) so drafted stars can be lifted out of rival squads
@@ -117,4 +119,36 @@ export const RIVAL_TEAMS: RivalTeam[] = [
     players: [P('forster_fraser', 'Fraser Forster', 'GK', 0, 0), P('fonte_jose', 'José Fonte', 'CB', 0.6, 0.1), P('wardprowse_james', 'James Ward-Prowse', 'CM', 2.6, 2.6), P('letissier_matt', 'Matt Le Tissier', 'CAM', 5, 2.4), P('lallana_adam', 'Adam Lallana', 'CAM', 2, 2.4), P('lambert_rickie', 'Rickie Lambert', 'ST', 3.8, 1.6), P('ings_danny', 'Danny Ings', 'ST', 4.4, 1)],
     reserves: [P('mccarthy_alex', 'Alex McCarthy', 'GK', 0, 0), P('pelle_graziano', 'Graziano Pellè', 'ST', 3.4, 1), P('tadic_dusan', 'Dušan Tadić', 'LW', 2, 3.4)],
   },
+];
+
+// Every other club in the game gets a generated rival squad from its own cards, so any of them can turn up
+// in a season's league. Key men: the keeper, a centre-back, a midfielder and the two best attackers.
+const DEFENSIVE = new Set(['STK', 'WIM', 'BOL', 'WBA', 'BIR', 'BLB', 'HUL', 'SUN', 'MID', 'WIG', 'CHA']);
+const KEY: Record<string, [number, number]> = { GK: [0, 0.2], CB: [0.4, 0.3], MID: [1.2, 1.8], ST: [4, 1.2], WIDE: [2.2, 2.4] };
+const roleOf = (pos: Position) => (pos === 'GK' ? 'GK' : pos === 'CB' ? 'CB' : pos === 'ST' ? 'ST' : ['LW', 'RW', 'LM', 'RM', 'CAM'].includes(pos) ? 'WIDE' : ['CM', 'CDM'].includes(pos) ? 'MID' : 'FB');
+
+function generatedRival(code: string): RivalTeam | null {
+  const cards = PLAYERS.filter((c) => c.club === code && c.tier !== 'SECRET_DEV').sort((a, b) => b.ovr - a.ovr);
+  const seen = new Set<string>();
+  const best = cards.filter((c) => !seen.has(c.basePlayerId) && seen.add(c.basePlayerId));
+  if (best.length < 6) return null;
+  const top = best.slice(0, 11);
+  const avg = top.reduce((a, c) => a + c.ovr, 0) / top.length;
+  const strength = Math.max(70, Math.min(82, Math.round((avg - 4) * 2) / 2));
+  const take = (role: string, n: number) =>
+    best.filter((c) => roleOf(c.positions[0]) === role).slice(0, n).map((c) => P(c.basePlayerId, c.name, c.positions[0], ...KEY[role]));
+  const attackers = [...take('ST', 2), ...take('WIDE', 2)].slice(0, 2);
+  const players = [...take('GK', 1), ...take('CB', 1), ...take('MID', 1), ...attackers];
+  const used = new Set(players.map((p) => p.id));
+  const reserves = best.filter((c) => !used.has(c.basePlayerId)).slice(0, 3).map((c) => P(c.basePlayerId, c.name, c.positions[0], ...(KEY[roleOf(c.positions[0])] ?? [0.3, 0.4])));
+  const club = getClub(code);
+  return { code, name: club.name, short: club.short, strength, style: DEFENSIVE.has(code) ? 'defensive' : 'balanced', players, reserves };
+}
+
+/** All clubs that can appear in a season's league: the hand-made rivals plus a generated squad for every other club. */
+export const ALL_RIVALS: RivalTeam[] = [
+  ...RIVAL_TEAMS,
+  ...Object.values(CLUBS).filter((c) => c.code !== 'DEV' && !RIVAL_TEAMS.some((r) => r.code === c.code))
+    .map((c) => generatedRival(c.code))
+    .filter((t): t is RivalTeam => !!t),
 ];

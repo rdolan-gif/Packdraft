@@ -45,33 +45,32 @@ const DEFS: Record<string, MomentDef[]> = {
   taarabt_adel: [M(0.07, 'none', [10, 85], (n) => `${n} nutmegs three players… and then shoots wide. Showboat complete.`)],
 };
 
-/** Away from home in the dark winter months: the famous "cold rainy night at Stoke" test, wherever you are. */
-const STOKE: MomentDef = M(0.06, 'storm', [1, 1], (_, o) => `A cold, rainy Tuesday night away at ${o}. A proper Stoke night. Can your flair players do it here?`);
+/** Away at Stoke in the winter months (in seasons Stoke are in the league): the famous cold rainy night. */
+const STOKE: MomentDef = M(0.7, 'storm', [1, 1], () => `A cold, rainy Tuesday night at Stoke. Can your flair players do it here?`);
+
+/** Chance of a cult-player moment in any one match when your XI has at least one: about three a season. */
+export const MOMENT_CHANCE = 3 / 38;
 
 export interface PlannedMoment extends MomentEvent {
   effect: MomentEffect;
   player?: LeaguePlayer;
 }
 
-export function planMoments(opts: { users: LeaguePlayer[]; oppName: string; away: boolean; matchweek: number; rng: () => number }): PlannedMoment[] {
-  const { users, oppName, away, matchweek, rng } = opts;
-  const out: PlannedMoment[] = [];
-  if (away && matchweek >= 10 && matchweek <= 28 && rng() < STOKE.chance) {
-    out.push({ minute: 1, text: STOKE.text('', oppName), shout: 'RAINY STOKE!', effect: 'storm', playerName: '' });
+export function planMoments(opts: { users: LeaguePlayer[]; oppName: string; oppId: string; away: boolean; matchweek: number; rng: () => number }): PlannedMoment[] {
+  const { users, oppName, oppId, away, matchweek, rng } = opts;
+  if (away && oppId === 'STK' && matchweek >= 10 && matchweek <= 30 && rng() < STOKE.chance) {
+    return [{ minute: 1, text: STOKE.text('', oppName), shout: 'RAINY STOKE!', effect: 'storm', playerName: '' }];
   }
-  for (const p of users) {
-    const base = p.card?.basePlayerId;
-    const defs = base ? DEFS[base] : undefined;
-    if (!defs) continue;
-    for (const d of defs) {
-      if (rng() >= d.chance) continue;
-      const minute = d.minute[0] + Math.floor(rng() * (d.minute[1] - d.minute[0] + 1));
-      out.push({ minute, text: d.text(p.name, oppName), shout: CATCHPHRASES[base!]?.shout ?? '', effect: d.effect, playerName: p.name, player: p });
-      break; // one moment per player per match
-    }
-  }
-  // at most two moments a match, so they stay special
-  return out.sort(() => rng() - 0.5).slice(0, 2).sort((a, b) => a.minute - b.minute);
+  const eligible = users.filter((p) => p.card && DEFS[p.card.basePlayerId]);
+  if (!eligible.length || rng() >= MOMENT_CHANCE) return [];
+  // One moment: pick the player, then one of his moments weighted by how likely each is.
+  const p = eligible[Math.floor(rng() * eligible.length)];
+  const base = p.card!.basePlayerId;
+  const defs = DEFS[base];
+  let roll = rng() * defs.reduce((a, d) => a + d.chance, 0);
+  const d = defs.find((x) => (roll -= x.chance) <= 0) ?? defs[0];
+  const minute = d.minute[0] + Math.floor(rng() * (d.minute[1] - d.minute[0] + 1));
+  return [{ minute, text: d.text(p.name, oppName), shout: CATCHPHRASES[base]?.shout ?? '', effect: d.effect, playerName: p.name, player: p }];
 }
 
 /** When a cult player scores, the feed shouts his line. */
