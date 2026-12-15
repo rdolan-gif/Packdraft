@@ -1421,6 +1421,7 @@ export const PLAYERS: PlayerCard[] = [
     [
       ['20-21', 'RISING STAR', 79, 'CAM/LW', 'CRY', 'Advanced Playmaker', [78, 72, 78, 84, 40, 64]],
       ['23-24', 'WORLD CLASS', 84, 'CAM/LW', 'CRY', 'Advanced Playmaker', [80, 80, 80, 87, 40, 66]],
+      ['25-26', 'WORLD CLASS', 86, 'CAM/LW', 'ARS', 'Advanced Playmaker', [82, 82, 82, 89, 40, 68]],
     ]),
   ...player('lombardo_attilio', 'Attilio Lombardo', 'Lombardo', 'Italy',
     { skinTone: 'pale', hairStyle: 'bald', hairColor: 'grey', facialHair: 'none', headShape: 'oval', expression: 'grin', accessory: 'none', jaw: 'strong', nose: 'long', eyes: 'deepset' },
@@ -1586,6 +1587,7 @@ export const PLAYERS: PlayerCard[] = [
     { skinTone: 'light', hairStyle: 'short', hairColor: 'black', facialHair: 'none', headShape: 'oval', expression: 'determined', accessory: 'none', jaw: 'strong', eyes: 'deepset', brows: 'straight', eyeColor: 'darkbrown' },
     [
       ['07-08', 'WORLD CLASS', 85, 'CDM', 'LIV', 'Destroyer', [76, 58, 78, 76, 87, 80]],
+      ['08-09', 'WORLD CLASS', 87, 'CDM', 'LIV', 'Destroyer', [78, 60, 80, 78, 89, 82]],
     ]),
   ...player('mcmanaman_steve', 'Steve McManaman', 'McManaman', 'England',
     { skinTone: 'pale', hairStyle: 'curly', hairColor: 'brown', facialHair: 'none', headShape: 'long', expression: 'grin', accessory: 'none', eyes: 'almond', eyeColor: 'brown', brows: 'soft', nose: 'long', mouth: 'upturned', jaw: 'narrow', cheeks: 'flat' },
@@ -1732,6 +1734,7 @@ export const PLAYERS: PlayerCard[] = [
     { skinTone: 'pale', hairStyle: 'short', hairColor: 'brown', facialHair: 'none', headShape: 'round', expression: 'focused', accessory: 'none' },
     [
       ['24-25', 'RISING STAR', 80, 'CM/CDM', 'NFO', 'Box-to-Box', [74, 68, 78, 79, 74, 76]],
+      ['25-26', 'WORLD CLASS', 86, 'CM/CDM', 'NFO', 'Box-to-Box', [80, 74, 84, 85, 80, 82]],
     ]),
   ...player('goss_jeremy', 'Jeremy Goss', 'Goss', 'Wales',
     { skinTone: 'pale', hairStyle: 'short', hairColor: 'brown', facialHair: 'none', headShape: 'oval', expression: 'roar', accessory: 'none' },
@@ -2431,6 +2434,7 @@ export const PLAYERS: PlayerCard[] = [
     { skinTone: 'deep', hairStyle: 'short', hairColor: 'black', facialHair: 'none', headShape: 'square', expression: 'determined', accessory: 'none' },
     [
       ['24-25', 'RISING STAR', 82, 'RW/ST', 'BOU', 'Inside Forward', [86, 80, 70, 80, 48, 84]],
+      ['25-26', 'WORLD CLASS', 87, 'RW/ST', 'BOU', 'Inside Forward', [91, 85, 75, 85, 48, 89]],
     ]),
   ...player('toney_ivan', 'Ivan Toney', 'Toney', 'England',
     { skinTone: 'deep', hairStyle: 'short', hairColor: 'black', facialHair: 'beard', headShape: 'oval', expression: 'smirk', accessory: 'none', jaw: 'strong' },
@@ -2443,6 +2447,7 @@ export const PLAYERS: PlayerCard[] = [
     [
       ['21-22', 'RISING STAR', 77, 'RW/ST', 'BRE', 'Inside Forward', [83, 74, 72, 80, 40, 66]],
       ['24-25', 'CULT HERO', 85, 'RW/ST', 'BRE', 'Inside Forward', [85, 86, 78, 84, 42, 70]],
+      ['25-26', 'WORLD CLASS', 86, 'RW/ST', 'MUN', 'Inside Forward', [86, 87, 79, 85, 42, 71]],
     ]),
   ...player('wissa_yoane', 'Yoane Wissa', 'Wissa', 'DR Congo',
     { skinTone: 'deep', hairStyle: 'buzz', hairColor: 'black', facialHair: 'beard', headShape: 'oval', expression: 'grin', accessory: 'none' },
@@ -2762,6 +2767,7 @@ export const PLAYERS: PlayerCard[] = [
     [
       ['22-23', 'RISING STAR', 81, 'ST', 'NEW', 'Complete Forward', [84, 82, 72, 84, 32, 70]],
       ['23-24', 'PRIME', 85, 'ST', 'NEW', 'Complete Forward', [86, 86, 74, 86, 32, 72]],
+      ['24-25', 'WORLD CLASS', 89, 'ST', 'NEW', 'Complete Forward', [90, 90, 78, 90, 32, 76]],
     ]),
   ...player('roy_bryan', 'Bryan Roy', 'Roy', 'Netherlands',
     { skinTone: 'brown', hairStyle: 'short', hairColor: 'black', facialHair: 'none', headShape: 'oval', expression: 'grin', accessory: 'none' },
@@ -3517,6 +3523,94 @@ export const PLAYERS: PlayerCard[] = [
     { skinTone: 'deep', hairStyle: 'buzz', hairColor: 'black', facialHair: 'none', headShape: 'oval', expression: 'grin', accessory: 'none' },
     [
       ['09-10', 'CULT HERO', 83, 'ST', 'MCI', 'Target Man', [70, 85, 74, 73, 44, 93]],
+      ['07-08', 'WORLD CLASS', 86, 'ST', 'ARS', 'Complete Forward', [73, 88, 77, 76, 44, 96]],
+    ]),
+
+  // ── More gold cards (added Dec 2026) ──
+  ...player('malouda_florent', 'Florent Malouda', 'Malouda', 'France',
+    { skinTone: 'dark', hairStyle: 'buzz', hairColor: 'black', facialHair: 'stubble', headShape: 'oval', expression: 'cool', accessory: 'none' },
+    [
+      ['09-10', 'WORLD CLASS', 87, 'LM/LW', 'CHE', 'Winger', [94, 82, 87, 93, 43, 73]],
+    ]),
+  ...player('gyokeres_viktor', 'Viktor Gyökeres', 'Gyökeres', 'Sweden',
+    { skinTone: 'pale', hairStyle: 'textured', hairColor: 'darkbrown', facialHair: 'stubble', headShape: 'oval', expression: 'cool', accessory: 'none' },
+    [
+      ['25-26', 'WORLD CLASS', 86, 'ST', 'ARS', 'Complete Forward', [87, 88, 84, 88, 34, 82]],
+    ]),
+  ...player('zubimendi_martin', 'Martín Zubimendi', 'Zubimendi', 'Spain',
+    { skinTone: 'light', hairStyle: 'crop', hairColor: 'darkbrown', facialHair: 'stubble', headShape: 'oval', expression: 'cool', accessory: 'none' },
+    [
+      ['25-26', 'WORLD CLASS', 87, 'CDM', 'ARS', 'Regista', [76, 79, 94, 89, 80, 81]],
+    ]),
+  ...player('reijnders_tijjani', 'Tijjani Reijnders', 'Reijnders', 'Netherlands',
+    { skinTone: 'tan', hairStyle: 'curly', hairColor: 'black', facialHair: 'beard', headShape: 'oval', expression: 'cool', accessory: 'none' },
+    [
+      ['25-26', 'WORLD CLASS', 86, 'CM/CAM', 'MCI', 'Box-to-Box', [83, 80, 83, 82, 82, 87]],
+    ]),
+  ...player('hargreaves_owen', 'Owen Hargreaves', 'Hargreaves', 'England',
+    { skinTone: 'pale', hairStyle: 'short', hairColor: 'brown', facialHair: 'none', headShape: 'oval', expression: 'cool', accessory: 'none' },
+    [
+      ['07-08', 'WORLD CLASS', 86, 'CDM/RM', 'MUN', 'Destroyer', [78, 67, 81, 78, 88, 91]],
+    ]),
+  ...player('rosicky_tomas', 'Tomáš Rosický', 'Rosický', 'Czech Republic',
+    { skinTone: 'pale', hairStyle: 'sweptfringe', hairColor: 'darkblonde', facialHair: 'none', headShape: 'oval', expression: 'cool', accessory: 'none' },
+    [
+      ['07-08', 'WORLD CLASS', 86, 'CAM/CM', 'ARS', 'Advanced Playmaker', [85, 84, 89, 90, 33, 77]],
+    ]),
+  ...player('hleb_alexander', 'Alexander Hleb', 'Hleb', 'Belarus',
+    { skinTone: 'pale', hairStyle: 'textured', hairColor: 'darkbrown', facialHair: 'none', headShape: 'oval', expression: 'cool', accessory: 'none' },
+    [
+      ['07-08', 'WORLD CLASS', 86, 'CM/RW', 'ARS', 'Advanced Playmaker', [85, 84, 88, 89, 44, 76]],
+    ]),
+  ...player('cancelo_joao', 'João Cancelo', 'Cancelo', 'Portugal',
+    { skinTone: 'olive', hairStyle: 'fade', hairColor: 'black', facialHair: 'stubble', headShape: 'oval', expression: 'cool', accessory: 'none' },
+    [
+      ['20-21', 'PRIME', 88, 'RB/LB', 'MCI', 'Wing-Back', [94, 67, 86, 87, 85, 82]],
+    ]),
+  ...player('otamendi_nicolas', 'Nicolás Otamendi', 'Otamendi', 'Argentina',
+    { skinTone: 'light', hairStyle: 'crop', hairColor: 'black', facialHair: 'beard', headShape: 'oval', expression: 'cool', accessory: 'none' },
+    [
+      ['17-18', 'WORLD CLASS', 86, 'CB', 'MCI', 'Stopper', [75, 51, 68, 63, 88, 91]],
+    ]),
+  ...player('mendy_edouard', 'Édouard Mendy', 'Mendy', 'Senegal',
+    { skinTone: 'deep', hairStyle: 'buzz', hairColor: 'black', facialHair: 'beard', headShape: 'oval', expression: 'cool', accessory: 'none' },
+    [
+      ['20-21', 'WORLD CLASS', 86, 'GK', 'CHE', 'Shot Stopper', [70, 33, 77, 89, 91, 85]],
+    ]),
+  ...player('matip_joel', 'Joël Matip', 'Matip', 'Cameroon',
+    { skinTone: 'dark', hairStyle: 'crop', hairColor: 'black', facialHair: 'stubble', headShape: 'oval', expression: 'cool', accessory: 'none' },
+    [
+      ['19-20', 'WORLD CLASS', 86, 'CB', 'LIV', 'Ball-Playing CB', [76, 54, 84, 75, 88, 86]],
+    ]),
+  ...player('oscar_oscar', 'Oscar', 'Oscar', 'Brazil',
+    { skinTone: 'light', hairStyle: 'sidepart', hairColor: 'darkbrown', facialHair: 'none', headShape: 'oval', expression: 'cool', accessory: 'none' },
+    [
+      ['13-14', 'WORLD CLASS', 86, 'CAM', 'CHE', 'Advanced Playmaker', [85, 81, 89, 88, 40, 76]],
+    ]),
+  ...player('gravenberch_ryan', 'Ryan Gravenberch', 'Gravenberch', 'Netherlands',
+    { skinTone: 'dark', hairStyle: 'twists', hairColor: 'black', facialHair: 'none', headShape: 'oval', expression: 'cool', accessory: 'none' },
+    [
+      ['24-25', 'WORLD CLASS', 87, 'CDM/CM', 'LIV', 'Box-to-Box', [84, 82, 86, 84, 82, 87]],
+    ]),
+  ...player('konate_ibrahima', 'Ibrahima Konaté', 'Konaté', 'France',
+    { skinTone: 'deep', hairStyle: 'buzz', hairColor: 'black', facialHair: 'beard', headShape: 'oval', expression: 'cool', accessory: 'none' },
+    [
+      ['24-25', 'WORLD CLASS', 86, 'CB', 'LIV', 'Stopper', [72, 51, 70, 64, 88, 88]],
+    ]),
+  ...player('havertz_kai', 'Kai Havertz', 'Havertz', 'Germany',
+    { skinTone: 'pale', hairStyle: 'textured', hairColor: 'brown', facialHair: 'stubble', headShape: 'oval', expression: 'cool', accessory: 'none' },
+    [
+      ['23-24', 'WORLD CLASS', 86, 'ST/CAM', 'ARS', 'False Nine', [86, 90, 91, 89, 35, 77]],
+    ]),
+  ...player('wirtz_florian', 'Florian Wirtz', 'Wirtz', 'Germany',
+    { skinTone: 'pale', hairStyle: 'sweptfringe', hairColor: 'brown', facialHair: 'none', headShape: 'oval', expression: 'cool', accessory: 'none' },
+    [
+      ['25-26', 'WORLD CLASS', 86, 'CAM', 'LIV', 'Advanced Playmaker', [85, 85, 91, 88, 41, 77]],
+    ]),
+  ...player('ekitike_hugo', 'Hugo Ekitike', 'Ekitike', 'France',
+    { skinTone: 'brown', hairStyle: 'curly', hairColor: 'black', facialHair: 'none', headShape: 'oval', expression: 'cool', accessory: 'none' },
+    [
+      ['25-26', 'WORLD CLASS', 86, 'ST', 'LIV', 'Complete Forward', [84, 92, 81, 89, 35, 78]],
     ]),
 
   // ── Secret dev team (hidden easter egg): 96 everywhere, and a joker that plays any position ──
