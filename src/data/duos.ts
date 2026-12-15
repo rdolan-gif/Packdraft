@@ -40,6 +40,19 @@ export const DUOS: Duo[] = [
   { id: 'shearer_sutton', a: 'shearer_alan', b: 'sutton_chris', name: 'Shearer & Sutton' },
   { id: 'ginola_ferdinand', a: 'ginola_david', b: 'ferdinand_les', name: 'Ginola & Ferdinand' },
   { id: 'vardy_mahrez', a: 'vardy_jamie', b: 'mahrez_riyad', name: 'Vardy & Mahrez' },
+  { id: 'aguero_balotelli', a: 'aguero_sergio', b: 'balotelli_mario', name: 'Agüero & Balotelli' },
+  { id: 'adebayor_fabregas', a: 'adebayor_emmanuel', b: 'fabregas_cesc', name: 'Adebayor & Fàbregas' },
+  { id: 'hleb_rosicky', a: 'hleb_alexander', b: 'rosicky_tomas', name: 'Hleb & Rosický' },
+  { id: 'suarez_carroll', a: 'suarez_luis', b: 'carroll_andy', name: 'Suárez & Carroll' },
+  { id: 'gerrard_mascherano', a: 'gerrard_steven', b: 'mascherano_javier', name: 'Gerrard & Mascherano' },
+  { id: 'drogba_malouda', a: 'drogba_didier', b: 'malouda_florent', name: 'Drogba & Malouda' },
+  { id: 'vvd_konate', a: 'vandijk_virgil', b: 'konate_ibrahima', name: 'Van Dijk & Konaté' },
+  { id: 'gravenberch_macallister', a: 'gravenberch_ryan', b: 'macallister_alexis', name: 'Gravenberch & Mac Allister' },
+  { id: 'rice_zubimendi', a: 'rice_declan', b: 'zubimendi_martin', name: 'Rice & Zubimendi' },
+  { id: 'saka_gyokeres', a: 'saka_bukayo', b: 'gyokeres_viktor', name: 'Saka & Gyökeres' },
+  { id: 'isak_gordon', a: 'isak_alexander', b: 'gordon_anthony', name: 'Isak & Gordon' },
+  { id: 'mbeumo_cunha', a: 'mbeumo_bryan', b: 'cunha_matheus', name: 'Mbeumo & Cunha' },
+  { id: 'kerkez_semenyo', a: 'kerkez_milos', b: 'semenyo_antoine', name: 'Kerkez & Semenyo' },
 ];
 
 const KEY = 'pd38_duos_v1';

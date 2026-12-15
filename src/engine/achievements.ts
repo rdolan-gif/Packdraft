@@ -108,6 +108,9 @@ export const TROPHIES: Trophy[] = [
   { id: 'giant_killers', category: 'squad', emoji: '🪓', title: 'Giant Killers', desc: 'Win the league with a team rating under 84.', test: (_, s) => won(s) && s!.teamRating < 84 },
   { id: 'three_lions', category: 'squad', emoji: '🦁', title: 'Three Lions', desc: 'Finish top four with an all-English XI.', test: (_, s) => top4(s) && s!.cards.every((c) => c.nation === 'England') },
   { id: 'world_xi', category: 'squad', emoji: '🌍', title: 'World XI', desc: 'Finish top four with players from 9+ different nations.', test: (_, s) => top4(s) && new Set(s!.cards.map((c) => c.nation)).size >= 9 },
+  { id: 'weah_cousin', category: 'squad', emoji: '📞', title: 'The Weah Cousin', desc: 'Finish top four with Ali Dia in your XI.', test: (_, s) => top4(s) && s!.cards.some((c) => c.basePlayerId === 'dia_ali') },
+  { id: 'cult_classics', category: 'squad', emoji: '🎭', title: 'Cult Classics', desc: 'Win the league with 6+ Cult Hero cards.', test: (_, s) => won(s) && s!.cards.filter((c) => c.era === 'CULT HERO').length >= 6 },
+  { id: 'fresh_ink', category: 'squad', emoji: '🆕', title: 'Fresh Ink', desc: 'Finish top four with 6+ players from 2024-25 or later.', test: (_, s) => top4(s) && s!.cards.filter((c) => seasonStart(c.season) >= 2024).length >= 6 },
   { id: 'harmony', category: 'squad', emoji: '🎼', title: 'Perfect Harmony', desc: 'Play a season with 90+ chemistry.', test: (_, s) => !!s && s.chemistry >= 90 },
   {
     id: 'all_eras', category: 'squad', emoji: '🕰️', title: 'Across the Ages', desc: 'Win the league in all four league eras.',

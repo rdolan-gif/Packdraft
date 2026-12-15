@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { PLAYERS, PLAYERS_BY_ID } from '../data/players';
 import { getClub } from '../data/clubs';
-import { eraColour } from '../data/eraColours';
 import { BORN, ageInSeason } from '../data/births';
 import { TIER_RANK } from '../engine/packGenerator';
 import { ALBUM_CARDS, ALBUM_SECTIONS, albumSection, loadBook, type AlbumSection } from '../engine/stickerBook';
@@ -675,7 +674,6 @@ function StickerProfile({ card, book, number, onClose }: { card: PlayerCard; boo
   const owned = !!book.pulled[card.id] || (SHOW_ALL_SECRETS && card.tier === 'SECRET_DEV');
   const club = getClub(card.club);
   const age = ageInSeason(BORN[card.basePlayerId], card.season);
-  const era = eraColour(card.era);
   const drafted = book.drafted[card.id] ?? 0;
   const totw = book.totw[card.id]?.count ?? 0;
   const pulled = book.pulled[card.id];
@@ -693,7 +691,7 @@ function StickerProfile({ card, book, number, onClose }: { card: PlayerCard; boo
     ['Rarity', `${TIER_NAME[card.tier]} · ${TIER_ODDS[card.tier]}`],
   ];
   if (owned) {
-    rows.splice(5, 0, ['Archetype', card.archetype], ['Era label', <span key="e" className="rounded px-1.5 text-[11px] font-black text-white" style={{ background: era.mid }}>{card.era}</span>]);
+    rows.splice(5, 0, ['Archetype', card.archetype], ['Era label', <span key="e" className="rounded bg-ink px-1.5 text-[11px] font-black text-white">{card.era}</span>]);
     rows.push(['First pulled', pulled ? new Date(pulled).toLocaleDateString() : '—'], ['Drafted', drafted ? `${drafted}×` : 'Not yet'], ['Team of the Week', totw ? `${totw}×` : '—']);
   }
   return (

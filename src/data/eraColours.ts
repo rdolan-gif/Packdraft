@@ -29,11 +29,10 @@ export const ERA_COLOURS: Record<EraLabel, EraColour> = {
 
 export const eraColour = (era: EraLabel) => ERA_COLOURS[era] ?? ERA_COLOURS.SQUAD;
 
-/** Share-grid emoji for a card: grey squad, label colour (81–85), gold, white. */
+/** Share-grid emoji for a card: squad and 81–85 share one square (they share one look), then gold, white, rainbow. */
 export function cardEmoji(card: PlayerCard): string {
   if (card.tier === 'SECRET_DEV') return '🌈';
   if (card.tier === 'PRIME_ICON') return '⬜';
   if (card.tier === 'RISING_WORLD') return '🟨';
-  if (card.tier === 'ELITE') return eraColour(card.era).emoji;
   return '⬛';
 }

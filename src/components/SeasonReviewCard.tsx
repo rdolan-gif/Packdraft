@@ -62,7 +62,7 @@ export function buildShareText(opts: { summary: SeasonSummary; teamName: string;
     '',
     grid,
     '',
-    '⬜ Prime  🟨 Gold  ⬛ Squad · 81–85 by era: 🟥 Cult Hero 🟪 Veteran 🟩 Rising Star 🟦 World Class 🩷 Prime 🟫 Legend 🔲 Squad',
+    '⬜ Prime Icon  🟨 Gold  ⬛ Squad & Elite  🌈 Secret rare',
   ].join('\n');
 }
 
