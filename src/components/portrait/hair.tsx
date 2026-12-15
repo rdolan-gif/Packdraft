@@ -493,12 +493,19 @@ export function hairLayers(ctx: HairCtx): { back: ReactNode; front: ReactNode; f
     case 'manbun': {
       const slick: MassOpts = { thick: 2, lift: 1.2, locks: 12, len: [0.4, 1.1], lean: 1, sharp: 0.1, hairline: 10, sideDown: -2, sideburn: true };
       if (style === 'ponytail') {
-        const a: P = [50 + g.w * 0.55, g.t + 9];
-        const b: P = [50 + g.w + 5, g.c + 11];
+        // A short, thick tail gathered at the back of the head, hanging just past the ear (Flow style).
+        const a: P = [50 + g.w * 0.72, g.m - 6];
+        const b: P = [50 + g.w + 0.5, g.c + 5];
         back = (
           <g>
-            <Shaded id={id('pt')} d={taper(a, b, -5, 4.2, 1.1)} tone={tone} ink={ink} flow={[`M ${pt(lerp(a, b, 0.2))} Q ${pt([b[0] + 1, (a[1] + b[1]) / 2])} ${pt(lerp(a, b, 0.85))}`]} />
-            <path d={taper(lerp(a, b, 0.08), lerp(a, b, 0.16), 0, 3.6, 3.2)} fill="#1f2937" stroke={ink} strokeWidth="0.5" />
+            <Shaded
+              id={id('pt')}
+              d={taper(a, b, -2.5, 6, 3.6)}
+              tone={tone}
+              ink={ink}
+              flow={[`M ${pt(lerp(a, b, 0.25))} Q ${pt([b[0] + 1.5, (a[1] + b[1]) / 2])} ${pt(lerp(a, b, 0.92))}`, `M ${pt(lerp(a, b, 0.3))} Q ${pt([b[0] - 1.5, (a[1] + b[1]) / 2 + 2])} ${pt(lerp(a, b, 0.88))}`]}
+            />
+            <path d={taper(lerp(a, b, 0.1), lerp(a, b, 0.2), 0, 5, 4.6)} fill="#1f2937" stroke={ink} strokeWidth="0.7" />
           </g>
         );
         front = shadedMass(slick, { flowEvery: 1 });

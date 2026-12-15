@@ -241,8 +241,9 @@ function PlayerCaricatureImpl({ traits, kitPrimaryColor: plainBody, kitSecondary
   const browThick = 2.4 + ((h >> 5) % 3) * 0.45;
   const noseLen = 7.5 + ((h >> 7) % 3);
   const mouthY = Math.min(g.c - 9, eyeY + noseLen + 9.5);
-  const ex = traits.expression;
-  const angry = ex === 'roar' || ex === 'determined' || ex === 'focused';
+  // Calmer faces, as in the Flow portraits: no open roars or tongues.
+  const ex: Expression = traits.expression === 'roar' ? 'determined' : traits.expression === 'tongue' ? 'smirk' : traits.expression;
+  const angry = ex === 'determined' || ex === 'focused';
   const lidded = ex === 'cool' || ex === 'smirk';
   const HAIR_FALLBACK: Partial<Record<string, typeof traits.hairStyle>> = { braids: 'cornrows', fade: 'buzz', twists: 'curly', flattop: 'buzz', shavedline: 'buzz', hightop: 'short', bowl: 'fringe', longwavy: 'long' };
   const FACIAL_FALLBACK: Partial<Record<string, typeof traits.facialHair>> = { chinstrap: 'beard', soulpatch: 'goatee' };

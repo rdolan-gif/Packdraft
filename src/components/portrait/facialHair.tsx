@@ -52,7 +52,8 @@ export function facialHair(ctx: Ctx): ReactNode {
 
   switch (style) {
     case 'stubble': {
-      const region = `M ${pt([50 - g.w + 1.2, g.m + 2])} C ${pt([50 - g.w + 1, g.m + 14])} ${pt([50 - g.j, g.c - 3])} ${pt([50, g.c + 0.6])} C ${pt([50 + g.j, g.c - 3])} ${pt([50 + g.w - 1, g.m + 14])} ${pt([50 + g.w - 1.2, g.m + 2])} C ${pt([50 + g.w - 5, y - 3])} ${pt([50 + 5, y - 7])} ${pt([50, y - 6.2])} C ${pt([50 - 5, y - 7])} ${pt([50 - g.w + 5, y - 3])} ${pt([50 - g.w + 1.2, g.m + 2])} Z`;
+      const sj = g.j * 0.82 + 1.5;
+      const region = `M ${pt([50 - g.w + 1.2, g.m + 2])} C ${pt([50 - g.w + 1, g.m + 14])} ${pt([50 - sj, g.c - 3])} ${pt([50, g.c + 0.6])} C ${pt([50 + sj, g.c - 3])} ${pt([50 + g.w - 1, g.m + 14])} ${pt([50 + g.w - 1.2, g.m + 2])} C ${pt([50 + g.w - 5, y - 3])} ${pt([50 + 5, y - 7])} ${pt([50, y - 6.2])} C ${pt([50 - 5, y - 7])} ${pt([50 - g.w + 5, y - 3])} ${pt([50 - g.w + 1.2, g.m + 2])} Z`;
       const strokes: ReactNode[] = [];
       // Flow-style stubble: a tinted shadow, then dense stipple that thickens round the mouth and chin.
       for (let i = 0; i < 170; i++) {
@@ -89,33 +90,44 @@ export function facialHair(ctx: Ctx): ReactNode {
     }
     case 'beard':
     case 'fullbeard': {
+      // Follows the jaw the head is drawn with (see headPath): down the cheeks, round the jaw
+      // corner and under the chin in a soft U, a little lower for a full beard. Tufted lower edge.
       const full = style === 'fullbeard';
-      const drop = full ? 7 : 2.5;
-      const L: P = [50 - g.w + 0.4, g.m - 2];
-      const R: P = [50 + g.w - 0.4, g.m - 2];
+      const jx = g.j * 0.82 + 1.5;
+      const jy = g.c - 8;
+      const rx = jx + (full ? 2.4 : 1.4);
+      const ry = g.c - jy + (full ? 4.5 : 2.2);
+      const L: P = [50 - g.w + 1.2, g.m + 7];
+      const R: P = [50 + g.w - 1.2, g.m + 7];
       const bv: P[] = [];
-      const n = full ? 9 : 7;
+      const n = full ? 10 : 8;
       for (let i = 0; i <= n; i++) {
-        const t = i / n;
-        const x = 50 + (t - 0.5) * 2 * (g.j + 5 + (full ? 2 : 0));
-        const yy = g.c - 4 + Math.sin(Math.PI * t) * (drop + 4);
-        bv.push([x, yy]);
+        const th = Math.PI - (Math.PI * i) / n;
+        bv.push([50 + rx * Math.cos(th), jy - 2 + ry * Math.sin(th)]);
       }
-      const bl = lockSegs(bv, r, { len: full ? [1.6, 3] : [0.9, 1.8], lean: 0, from: [50, g.m], sharp: 0.55 });
+      const bl = lockSegs(bv, r, { len: full ? [1, 2] : [0.6, 1.3], lean: 0, from: [50, g.m - 4], sharp: 0.6 });
       const d =
         `M ${pt(L)}` +
-        smoothSegs([L, [50 - g.w + 0.6, g.m + 10], bv[0]]) +
+        smoothSegs([L, [50 - g.w * 0.94, g.m + 11], bv[0]]) +
         bl.d +
-        smoothSegs([bv[bv.length - 1], [50 + g.w - 0.6, g.m + 10], R]) +
-        // inner edge: cheek line down to the mouth, round under the lip, back up the other cheek
-        smoothSegs([R, [50 + g.w - 3.4, g.m + 3], [50 + 9.5, y - 1.5], [50 + 6.4, y + 3.4], [50, y + 4.4], [50 - 6.4, y + 3.4], [50 - 9.5, y - 1.5], [50 - g.w + 3.4, g.m + 3], L]) +
+        smoothSegs([bv[bv.length - 1], [50 + g.w * 0.94, g.m + 11], R]) +
+        // inner edge: a cheek line down to the mouth, round under the lip, back up the other cheek
+        smoothSegs([R, [50 + g.w - 3, g.m + 8.5], [50 + g.w * 0.62, g.m + 11], [50 + 8.6, y - 1.4], [50 + 6, y + 3.2], [50, y + 4.2], [50 - 6, y + 3.2], [50 - 8.6, y - 1.4], [50 - g.w * 0.62, g.m + 11], [50 - g.w + 3, g.m + 8.5], L]) +
         ' Z';
-      const flow = bl.tips
-        .filter((_, i) => i % 2 === 1)
-        .map((t, i) => <path key={i} d={`M ${pt(t)} Q ${pt([t[0] + between(r, -1, 1), t[1] - 3])} ${pt([t[0] * 0.8 + 10, t[1] - 6])}`} fill="none" stroke={tone.flow} strokeWidth="0.55" strokeLinecap="round" opacity="0.75" />);
+      // short tufts through the beard, pointing down and out, for the Flow portraits' texture
+      const tufts: ReactNode[] = [];
+      for (let i = 0; i < (full ? 26 : 18); i++) {
+        const tt = between(r, 0.08, 0.92);
+        const th = Math.PI - Math.PI * tt;
+        const depth = between(r, 0.35, 0.92);
+        const x = 50 + rx * depth * Math.cos(th);
+        const yy = jy - 2 + ry * depth * Math.sin(th) - between(r, 0, 3);
+        if (Math.abs(x - 50) < 7 && yy < y + 5) continue;
+        tufts.push(<path key={i} d={`M ${pt([x, yy])} q ${((x - 50) * 0.05).toFixed(2)} 1 ${((x - 50) * 0.08).toFixed(2)} 2.2`} stroke={i % 3 ? tone.flow : tone.hi} strokeWidth="0.55" fill="none" strokeLinecap="round" opacity="0.8" />);
+      }
       return (
         <g>
-          {shaded(id('b'), d, tone, ink, flow)}
+          {shaded(id('b'), d, tone, ink, tufts)}
           {tache(0.4).map((dd, i) => shaded(id(`bm${i}`), dd, tone, ink))}
         </g>
       );
