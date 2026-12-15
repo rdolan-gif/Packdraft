@@ -74,14 +74,23 @@ export type HairStyle =
   | 'shavedline'
   | 'hightop'
   | 'bowl'
-  | 'longwavy';
+  | 'longwavy'
+  | 'crop'
+  | 'crewcut'
+  | 'textured'
+  | 'sweptfringe';
 export type HairColor = 'black' | 'darkbrown' | 'brown' | 'blonde' | 'ginger' | 'grey' | 'bleached';
 export type FacialHair = 'none' | 'stubble' | 'goatee' | 'beard' | 'fullbeard' | 'moustache' | 'chinstrap' | 'soulpatch';
 export type HeadShape = 'round' | 'oval' | 'square' | 'long' | 'heart' | 'flattop' | 'pear' | 'rugby';
 export type Expression = 'grin' | 'smirk' | 'determined' | 'roar' | 'cool' | 'focused' | 'tongue' | 'calm';
 export type Accessory = 'none' | 'headband' | 'sweatband' | 'scrumcap' | 'goggles' | 'alice' | 'earring' | 'captainband' | 'snood' | 'facemask' | 'bandage';
-export type EyeStyle = 'standard' | 'dot' | 'heavy' | 'wide' | 'narrow';
-export type NoseStyle = 'standard' | 'button' | 'long' | 'bulbous' | 'hooked';
+export type EyeStyle = 'standard' | 'dot' | 'heavy' | 'wide' | 'narrow' | 'almond' | 'round' | 'hooded' | 'deepset' | 'droopy';
+export type EyeColor = 'brown' | 'darkbrown' | 'hazel' | 'green' | 'blue' | 'grey';
+export type BrowStyle = 'straight' | 'arched' | 'angled' | 'bushy' | 'thin' | 'soft';
+export type MouthStyle = 'standard' | 'thin' | 'full' | 'wide' | 'small' | 'downturned' | 'upturned';
+export type JawStyle = 'tapered' | 'square' | 'round' | 'strong' | 'narrow' | 'pointed';
+export type CheekStyle = 'flat' | 'high' | 'hollow' | 'full';
+export type NoseStyle = 'standard' | 'button' | 'long' | 'bulbous' | 'hooked' | 'broad' | 'flat' | 'pointed' | 'crooked';
 export type FaceDetail = 'none' | 'plaster' | 'nosestrip' | 'scar' | 'blackeye' | 'gaptooth';
 
 export interface CaricatureTraits {
@@ -92,9 +101,14 @@ export interface CaricatureTraits {
   headShape: HeadShape;
   expression: Expression;
   accessory: Accessory;
-  /** Optional extras (default: standard / standard / none). */
+  /** Optional face parts. Any left out are picked per player (the same on all his cards). */
   eyes?: EyeStyle;
+  eyeColor?: EyeColor;
+  brows?: BrowStyle;
   nose?: NoseStyle;
+  mouth?: MouthStyle;
+  jaw?: JawStyle;
+  cheeks?: CheekStyle;
   detail?: FaceDetail;
 }
 

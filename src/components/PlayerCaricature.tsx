@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import type { CaricatureProps, CollarStyle, Expression, HairColor, HeadShape, KitDesign, SkinTone } from '../types/game';
+import type { BrowStyle, CaricatureProps, CheekStyle, CollarStyle, EyeColor, EyeStyle, Expression, HairColor, HeadShape, JawStyle, KitDesign, MouthStyle, NoseStyle, SkinTone } from '../types/game';
 import { hairLayers, type HairTone } from './portrait/hair';
 import { facialHair } from './portrait/facialHair';
 import { rng } from './portrait/organic';
@@ -56,6 +56,58 @@ const HEAD: Record<HeadShape, HeadGeo> = {
   rugby: { t: 17, w: 21, j: 11, c: 79, m: 46 },
 };
 
+// ───────── Face-part library. Each part can be set per player in the data; any left out are picked per player.
+export const EYE_STYLES: Record<EyeStyle, { w: number; top: number; bot: number; tilt: number; lid: number; scale?: number; fold?: boolean; shadow?: boolean }> = {
+  standard: { w: 1, top: 1, bot: 1, tilt: 0, lid: 1.5 },
+  almond: { w: 1.12, top: 0.85, bot: 0.85, tilt: 4, lid: 1.5 },
+  round: { w: 0.95, top: 1.25, bot: 1.3, tilt: 0, lid: 1.4 },
+  hooded: { w: 1.05, top: 0.72, bot: 1, tilt: 0, lid: 1.6, fold: true },
+  deepset: { w: 1, top: 0.9, bot: 0.95, tilt: 0, lid: 1.5, shadow: true },
+  narrow: { w: 1.06, top: 0.62, bot: 0.75, tilt: 0, lid: 1.6 },
+  wide: { w: 1.18, top: 1.05, bot: 1.1, tilt: 0, lid: 1.5 },
+  heavy: { w: 1.05, top: 0.8, bot: 1, tilt: 0, lid: 2.3 },
+  droopy: { w: 1.05, top: 0.95, bot: 1, tilt: -7, lid: 1.5 },
+  dot: { w: 0.78, top: 1, bot: 1, tilt: 0, lid: 1.2, scale: 0.85 },
+};
+export const EYE_COLORS: Record<EyeColor, string> = { brown: '#5a3418', darkbrown: '#341c0c', hazel: '#7a5a2a', green: '#4f7a4a', blue: '#4b7bb0', grey: '#7d8b96' };
+export const BROW_STYLES: Record<BrowStyle, { thick: number; arch: number; slant: number; len: number; hairs?: boolean }> = {
+  straight: { thick: 3, arch: 0.3, slant: 0.2, len: 6.4 },
+  arched: { thick: 2.8, arch: 3, slant: 0, len: 6.6 },
+  angled: { thick: 3.2, arch: 1.4, slant: 2.2, len: 6.8 },
+  bushy: { thick: 4.8, arch: 1.2, slant: 0.8, len: 7.4, hairs: true },
+  thin: { thick: 1.6, arch: 1.6, slant: 0.3, len: 6 },
+  soft: { thick: 2.6, arch: 1.8, slant: -0.8, len: 6.2 },
+};
+export const NOSE_STYLES: Record<NoseStyle, { len: number; w: number; kind?: 'bulb' | 'hook' | 'flare' | 'point' | 'crook' }> = {
+  standard: { len: 8.5, w: 1 },
+  button: { len: 6.2, w: 0.85 },
+  long: { len: 11.5, w: 0.95 },
+  bulbous: { len: 8.5, w: 1.3, kind: 'bulb' },
+  hooked: { len: 10, w: 1, kind: 'hook' },
+  broad: { len: 8.5, w: 1.5 },
+  flat: { len: 7, w: 1.4, kind: 'flare' },
+  pointed: { len: 9.5, w: 0.8, kind: 'point' },
+  crooked: { len: 9, w: 1, kind: 'crook' },
+};
+export const MOUTH_STYLES: Record<MouthStyle, { w: number; full: number; corner: number }> = {
+  standard: { w: 1, full: 1, corner: 0 },
+  thin: { w: 1, full: 0.55, corner: 0 },
+  full: { w: 1, full: 1.6, corner: 0 },
+  wide: { w: 1.28, full: 1, corner: 0 },
+  small: { w: 0.8, full: 1, corner: 0 },
+  downturned: { w: 1, full: 1, corner: 1.4 },
+  upturned: { w: 1, full: 1, corner: -1.2 },
+};
+export const JAW_STYLES: Record<JawStyle, { jaw: number; chin: number; line?: boolean }> = {
+  tapered: { jaw: 0.85, chin: 0.8 },
+  square: { jaw: 1.3, chin: 1.45 },
+  round: { jaw: 1.08, chin: 1.3 },
+  strong: { jaw: 1.25, chin: 1.2, line: true },
+  narrow: { jaw: 0.72, chin: 0.7 },
+  pointed: { jaw: 0.8, chin: 0.55 },
+};
+export const CHEEK_STYLES: CheekStyle[] = ['flat', 'high', 'hollow', 'full'];
+
 function hash(s: string) {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) {
@@ -90,14 +142,15 @@ function neckline(style: CollarStyle) {
   }
 }
 
-function Mouth({ expression, skinShade, skinLine, cx = 50, y }: { expression: Expression; skinShade: string; skinLine: string; cx?: number; y: number }) {
+function Mouth({ expression, skinShade, skinLine, cx = 50, y, full = 1, corner = 0 }: { expression: Expression; skinShade: string; skinLine: string; cx?: number; y: number; full?: number; corner?: number }) {
   const lip = '#3a1418';
   // Closed mouths get Flow-style lips: a dark parting line, a shaded upper lip and a lit lower lip.
+  // full: lip thickness; corner: mouth corners down (+) or up (-)
   const lips = (curve: number, wide = 6.4) => (
     <g>
-      <path d={`M ${cx - wide} ${y} Q ${cx - 2} ${y - 2.2} ${cx} ${y - 1.2} Q ${cx + 2} ${y - 2.2} ${cx + wide} ${y} Q ${cx} ${y + 0.6 + curve} ${cx - wide} ${y} Z`} fill={skinLine} opacity="0.55" />
-      <path d={`M ${cx - wide + 0.8} ${y + 0.4} Q ${cx} ${y + 4.2 + curve} ${cx + wide - 0.8} ${y + 0.4} Z`} fill={skinShade} />
-      <path d={`M ${cx - wide} ${y} Q ${cx} ${y + 1.2 + curve} ${cx + wide} ${y}`} stroke={INK} strokeWidth="1.2" fill="none" strokeLinecap="round" />
+      <path d={`M ${cx - wide} ${y + corner} Q ${cx - 2} ${y - 2.2 * full} ${cx} ${y - 1.2 * full} Q ${cx + 2} ${y - 2.2 * full} ${cx + wide} ${y + corner} Q ${cx} ${y + 0.6 + curve} ${cx - wide} ${y + corner} Z`} fill={skinLine} opacity="0.55" />
+      <path d={`M ${cx - wide + 0.8} ${y + 0.4 + corner * 0.6} Q ${cx} ${y + (4.2 * full) + curve} ${cx + wide - 0.8} ${y + 0.4 + corner * 0.6} Z`} fill={skinShade} />
+      <path d={`M ${cx - wide} ${y + corner} Q ${cx} ${y + 1.2 + curve - corner * 0.4} ${cx + wide} ${y + corner}`} stroke={INK} strokeWidth="1.2" fill="none" strokeLinecap="round" />
       <path d={`M ${cx - 2.6} ${y + 6.2} Q ${cx} ${y + 7} ${cx + 2.6} ${y + 6.2}`} stroke={skinLine} strokeWidth="0.8" fill="none" strokeLinecap="round" opacity="0.7" />
     </g>
   );
@@ -236,23 +289,42 @@ function PlayerCaricatureImpl({ traits, kitPrimaryColor: plainBody, kitSecondary
   const faceSeed = hash(seed.replace(/_\d{4}$/, ''));
   const fr = rng(faceSeed ^ 0x2f6b);
   const vv = (a: number, b: number) => a + (b - a) * fr();
-  const wS = vv(0.84, 1.12);
+  const pick = <T,>(list: readonly T[]) => list[Math.floor(fr() * list.length) % list.length];
+  const fair0 = traits.skinTone === 'pale' || traits.skinTone === 'light' || traits.skinTone === 'freckled';
+  const jawStyle = traits.jaw ?? pick(Object.keys(JAW_STYLES) as JawStyle[]);
+  const eyeStyle = traits.eyes ?? pick(['standard', 'standard', 'almond', 'round', 'hooded', 'deepset', 'narrow', 'wide', 'heavy', 'droopy'] as EyeStyle[]);
+  const browStyle = traits.brows ?? pick(Object.keys(BROW_STYLES) as BrowStyle[]);
+  const noseStyle = traits.nose ?? pick(['standard', 'standard', 'button', 'long', 'bulbous', 'hooked', 'broad', 'flat', 'pointed', 'crooked'] as NoseStyle[]);
+  const mouthStyle = traits.mouth ?? pick(Object.keys(MOUTH_STYLES) as MouthStyle[]);
+  const cheekStyle = traits.cheeks ?? pick(CHEEK_STYLES);
+  const eyeColor: EyeColor =
+    traits.eyeColor ??
+    (fair0 && (traits.hairColor === 'blonde' || traits.hairColor === 'ginger' || traits.hairColor === 'bleached' || fr() < 0.35)
+      ? pick(['blue', 'blue', 'grey', 'green', 'hazel'] as EyeColor[])
+      : pick(['brown', 'darkbrown', 'darkbrown', 'hazel'] as EyeColor[]));
+  const JAW = JAW_STYLES[jawStyle];
+  const EYE = EYE_STYLES[eyeStyle];
+  const BROW = BROW_STYLES[browStyle];
+  const NOSE = NOSE_STYLES[noseStyle];
+  const MOUTH = MOUTH_STYLES[mouthStyle];
+  // each part also gets a little per-player jitter on top of its style
+  const wS = vv(0.86, 1.1) * (cheekStyle === 'full' ? 1.05 : 1);
   const lenD = vv(-4, 5);
-  const jawS = vv(0.7, 1.35);
-  const chinS = vv(0.6, 1.5);
+  const jawS = JAW.jaw * vv(0.93, 1.07);
+  const chinS = JAW.chin * vv(0.9, 1.1);
   const topD = vv(-1.5, 1.5);
   const eyeLift = vv(-1.2, 1.2);
   const eyeDx = vv(8.3, 11.6);
-  const eyeS = vv(0.84, 1.24);
-  const eyeTilt = vv(-8, 8);
+  const eyeS = vv(0.9, 1.16) * (EYE.scale ?? 1);
+  const eyeTilt = EYE.tilt + vv(-3, 3);
   const browGap = vv(7.4, 9.8);
-  const browThick = vv(1.8, 4.6);
-  const browArch = vv(0.2, 3.2);
-  const browSlant = vv(-0.8, 1.6);
-  const browLen = vv(5.4, 7.4);
-  const noseLen = vv(6, 12);
-  const noseW = vv(0.75, 1.45);
-  const mouthW = vv(0.8, 1.3);
+  const browThick = BROW.thick * vv(0.88, 1.12);
+  const browArch = BROW.arch * vv(0.8, 1.2);
+  const browSlant = BROW.slant + vv(-0.4, 0.4);
+  const browLen = BROW.len * vv(0.94, 1.06);
+  const noseLen = NOSE.len + vv(-0.8, 0.8);
+  const noseW = NOSE.w * vv(0.94, 1.06);
+  const mouthW = MOUTH.w * vv(0.94, 1.08);
   const mouthDrop = vv(-1, 1.5);
   const earS = vv(0.8, 1.35);
   const earY = vv(-1, 2);
@@ -278,12 +350,11 @@ function PlayerCaricatureImpl({ traits, kitPrimaryColor: plainBody, kitSecondary
   const ex: Expression = traits.expression === 'roar' ? 'determined' : traits.expression === 'tongue' ? 'smirk' : traits.expression;
   const angry = ex === 'determined' || ex === 'focused';
   const lidded = ex === 'cool' || ex === 'smirk';
-  const HAIR_FALLBACK: Partial<Record<string, typeof traits.hairStyle>> = { braids: 'cornrows', fade: 'buzz', twists: 'curly', flattop: 'buzz', shavedline: 'buzz', hightop: 'short', bowl: 'fringe', longwavy: 'long' };
+  const HAIR_FALLBACK: Partial<Record<string, typeof traits.hairStyle>> = { braids: 'cornrows', twists: 'curly', flattop: 'buzz', shavedline: 'buzz', hightop: 'short', bowl: 'fringe', longwavy: 'long' };
   const FACIAL_FALLBACK: Partial<Record<string, typeof traits.facialHair>> = { chinstrap: 'beard', soulpatch: 'goatee' };
   const hs = HAIR_FALLBACK[traits.hairStyle] ?? traits.hairStyle;
   const fh = FACIAL_FALLBACK[traits.facialHair] ?? traits.facialHair;
-  const fair = traits.skinTone === 'pale' || traits.skinTone === 'light';
-  const iris = fair && (traits.hairColor === 'blonde' || traits.hairColor === 'bleached' || traits.hairColor === 'ginger' || (faceSeed >> 11) % 4 === 0) ? '#4b7bb0' : '#4a2c18';
+  const iris = EYE_COLORS[eyeColor];
   const neck = collarStyle ?? (['crew', 'v', 'polo'] as const)[(h >> 9) % 3];
   // Organic hair and facial hair (see ./portrait): shapes vary per player, shaded in the brand style.
   const dark = traits.hairColor === 'black' || traits.hairColor === 'darkbrown';
@@ -400,7 +471,24 @@ function PlayerCaricatureImpl({ traits, kitPrimaryColor: plainBody, kitSecondary
       <ellipse cx={50 - g.w * 0.58} cy={mouthY - 5} rx="3.6" ry="2" fill={skin.blush} opacity="0.2" />
       <ellipse cx={50 + g.w * 0.58} cy={mouthY - 5} rx="3.6" ry="2" fill={skin.blush} opacity="0.2" />
       {/* cheekbone and smile lines */}
-      <path d={`M ${50 + g.w * 0.72} ${eyeY + 5} q -2.5 4 -3 8`} stroke={skin.line} strokeWidth="0.8" fill="none" strokeLinecap="round" opacity="0.7" />
+      {cheekStyle === 'high' &&
+        [-1, 1].map((sd) => (
+          <g key={`ck${sd}`}>
+            <ellipse cx={50 + sd * g.w * 0.6} cy={eyeY + 4.5} rx="3.6" ry="1.6" fill={glow} opacity="0.5" />
+            <path d={`M ${50 + sd * g.w * 0.76} ${eyeY + 3} q ${-sd * 2.8} 3 ${-sd * 3.4} 6.5`} stroke={skin.line} strokeWidth="0.85" fill="none" strokeLinecap="round" opacity="0.85" />
+          </g>
+        ))}
+      {cheekStyle === 'hollow' &&
+        [-1, 1].map((sd) => (
+          <ellipse key={`ck${sd}`} cx={50 + sd * g.w * 0.62} cy={eyeY + 10} rx="2.8" ry="5" fill={skin.shade} opacity="0.6" transform={`rotate(${sd * -12} ${50 + sd * g.w * 0.62} ${eyeY + 10})`} />
+        ))}
+      {cheekStyle !== 'flat' && cheekStyle !== 'full' && (
+        <path d={`M ${50 + g.w * 0.72} ${eyeY + 5} q -2.5 4 -3 8`} stroke={skin.line} strokeWidth="0.8" fill="none" strokeLinecap="round" opacity="0.7" />
+      )}
+      {cheekStyle === 'full' && [-1, 1].map((sd) => <ellipse key={`ck${sd}`} cx={50 + sd * g.w * 0.55} cy={mouthY - 4} rx="4.6" ry="3" fill={skin.blush} opacity="0.22" />)}
+      {JAW.line && (
+        <path d={`M ${50 + g.j * 0.82 + 1.5} ${g.c - 8} Q ${50 + g.j * 0.5} ${g.c - 1.5} ${50 + 3} ${g.c - 0.6}`} stroke={skin.line} strokeWidth="0.9" fill="none" strokeLinecap="round" opacity="0.75" />
+      )}
       {[-1, 1].map((sd) => (
         <path key={sd} d={`M ${50 + sd * 5.2} ${eyeY + noseLen + 3} q ${sd * 2.4} 3 ${sd * 2.2} ${mouthY - eyeY - noseLen - 1}`} stroke={skin.line} strokeWidth="0.75" fill="none" strokeLinecap="round" opacity={lineO} />
       ))}
@@ -410,16 +498,18 @@ function PlayerCaricatureImpl({ traits, kitPrimaryColor: plainBody, kitSecondary
       {/* eyes: a crease, a heavy upper lid with a flick, a soft lower lid */}
       {[-1, 1].map((sd) => {
         const cx = 50 + sd * eyeDx;
-        const top = lidded ? 2.3 : angry ? 3.1 : 3.8;
+        const top = (lidded ? 2.3 : angry ? 3.1 : 3.8) * EYE.top;
+        const bot = 3.4 * EYE.bot;
         const look = ex === 'smirk' ? 1 : ex === 'cool' ? -0.6 : 0;
         return (
-          <g key={sd} transform={`translate(${cx} ${eyeY}) rotate(${sd * eyeTilt}) scale(${eyeS}) translate(${-cx} ${-eyeY})`}>
+          <g key={sd} transform={`translate(${cx} ${eyeY}) rotate(${sd * eyeTilt}) scale(${eyeS * EYE.w} ${eyeS}) translate(${-cx} ${-eyeY})`}>
+            {EYE.shadow && <ellipse cx={cx + sd * 0.5} cy={eyeY - 3.2} rx="6.4" ry="2.6" fill={skin.shade} opacity="0.8" />}
             {/* crease over the outer half only, so it never closes into a ring (which reads as glasses at card size) */}
             <path d={`M ${cx - sd * 0.5} ${eyeY - top * 1.3 - 2.4} Q ${cx + sd * 3.4} ${eyeY - top * 1.3 - 2.6} ${cx + sd * 5.4} ${eyeY - 2.2}`} stroke={skin.line} strokeWidth="0.6" fill="none" opacity="0.55" />
             <clipPath id={`${uid}-eye${sd}`}>
-              <path d={`M ${cx - 5.6} ${eyeY} Q ${cx} ${eyeY - top * 1.3} ${cx + 5.6} ${eyeY} Q ${cx} ${eyeY + 3.4} ${cx - 5.6} ${eyeY} Z`} />
+              <path d={`M ${cx - 5.6} ${eyeY} Q ${cx} ${eyeY - top * 1.3} ${cx + 5.6} ${eyeY} Q ${cx} ${eyeY + bot} ${cx - 5.6} ${eyeY} Z`} />
             </clipPath>
-            <path d={`M ${cx - 5.6} ${eyeY} Q ${cx} ${eyeY - top * 1.3} ${cx + 5.6} ${eyeY} Q ${cx} ${eyeY + 3.4} ${cx - 5.6} ${eyeY} Z`} fill="#fbf7f0" />
+            <path d={`M ${cx - 5.6} ${eyeY} Q ${cx} ${eyeY - top * 1.3} ${cx + 5.6} ${eyeY} Q ${cx} ${eyeY + bot} ${cx - 5.6} ${eyeY} Z`} fill="#fbf7f0" />
             {/* the iris sits up under the lid, as in the Flow portraits */}
             <g clipPath={`url(#${uid}-eye${sd})`}>
               <circle cx={cx + look} cy={eyeY - 0.1} r="2.7" fill={iris} stroke="#0d0705" strokeWidth="0.45" />
@@ -429,7 +519,8 @@ function PlayerCaricatureImpl({ traits, kitPrimaryColor: plainBody, kitSecondary
             </g>
             {lidded && <path d={`M ${cx - 5.8} ${eyeY - 0.3} Q ${cx} ${eyeY - 3.8} ${cx + 5.8} ${eyeY - 0.3} Q ${cx} ${eyeY - 1.3} ${cx - 5.8} ${eyeY - 0.3} Z`} fill={sd > 0 ? skin.shade : skin.base} />}
             {/* upper lid: starts short of the inner corner (so the two lids never meet over the nose) and thickens outwards */}
-            <path d={`M ${cx - sd * 3.6} ${eyeY - top * 0.95} Q ${cx + sd * 1} ${eyeY - top * 1.42} ${cx + sd * 5.9} ${eyeY + 0.2} l ${sd * 1.2} -0.9`} stroke={INK} strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={`M ${cx - sd * 3.6} ${eyeY - top * 0.95} Q ${cx + sd * 1} ${eyeY - top * 1.42} ${cx + sd * 5.9} ${eyeY + 0.2} l ${sd * 1.2} -0.9`} stroke={INK} strokeWidth={EYE.lid} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            {EYE.fold && <path d={`M ${cx - 6.2} ${eyeY - top * 0.6} Q ${cx} ${eyeY - top * 1.9 - 1} ${cx + 6.4} ${eyeY - top * 0.4} Q ${cx} ${eyeY - top * 1.25} ${cx - 6.2} ${eyeY - top * 0.6} Z`} fill={sd > 0 ? skin.shade : skin.base} stroke={skin.line} strokeWidth="0.5" />}
             <path d={`M ${cx - sd * 5.7} ${eyeY + 0.2} Q ${cx - sd * 4.9} ${eyeY - top * 0.8} ${cx - sd * 3.6} ${eyeY - top * 0.95}`} stroke={INK} strokeWidth="0.8" fill="none" strokeLinecap="round" />
             <path d={`M ${cx - sd * 0.5} ${eyeY + 3.3} Q ${cx + sd * 2.6} ${eyeY + 3.2} ${cx + sd * 4.4} ${eyeY + 1.6}`} stroke={skin.line} strokeWidth="0.6" fill="none" strokeLinecap="round" opacity="0.6" />
           </g>
@@ -446,26 +537,41 @@ function PlayerCaricatureImpl({ traits, kitPrimaryColor: plainBody, kitSecondary
         const midY = Math.min(innerY, outerY) - browArch;
         const t = browThick + 0.6;
         return (
-          <path
-            key={sd}
-            d={`M ${inner} ${innerY + t * 0.5} Q ${midX} ${midY + t * 0.5} ${outer} ${outerY + 0.4} Q ${midX} ${midY - t * 0.55} ${inner} ${innerY - t * 0.5} Z`}
-            fill={browColor}
-            stroke={INK}
-            strokeWidth="0.5"
-            strokeLinejoin="round"
-          />
+          <g key={sd}>
+            <path
+              d={`M ${inner} ${innerY + t * 0.5} Q ${midX} ${midY + t * 0.5} ${outer} ${outerY + 0.4} Q ${midX} ${midY - t * 0.55} ${inner} ${innerY - t * 0.5} Z`}
+              fill={browColor}
+              stroke={INK}
+              strokeWidth="0.5"
+              strokeLinejoin="round"
+            />
+            {BROW.hairs &&
+              [0.15, 0.35, 0.55, 0.75].map((f) => {
+                const x = inner + (outer - inner) * f;
+                const y = innerY + (outerY - innerY) * f - browArch * Math.sin(Math.PI * f) * 0.8;
+                return <path key={f} d={`M ${x} ${y + t * 0.4} l ${sd * 1.4} ${-t * 0.9}`} stroke={INK} strokeWidth="0.45" strokeLinecap="round" opacity="0.7" />;
+              })}
+          </g>
         );
       })}
 
       {/* nose: a shaded bridge, nostril wings and an underside */}
       {(() => {
         const ny = eyeY + noseLen + 3;
+        const kind = NOSE.kind;
         return (
-          <g>
+          <g transform={kind === 'crook' ? `translate(${eyeY * 0.1} 0) skewX(-5)` : undefined}>
             <path d={`M 52 ${eyeY + 1} Q ${50 + 4.2 * noseW} ${ny - 6} ${50 + 5.4 * noseW} ${ny - 1.2} L 51 ${ny - 1} Z`} fill={skin.shade} />
             <path d={`M 51.4 ${eyeY + 1.5} Q ${50 + 3.4 * noseW} ${ny - 6} ${50 + 4.4 * noseW} ${ny - 2.4}`} stroke={skin.line} strokeWidth="0.85" fill="none" strokeLinecap="round" />
             <path d={`M ${50 - 4.4 * noseW} ${ny - 3} q -2.2 3.2 1.4 4 M ${50 + 4.4 * noseW} ${ny - 3} q 2.2 3.2 -1.4 4`} stroke={INK} strokeWidth="1.1" fill="none" strokeLinecap="round" />
-            <path d={`M ${50 - 2.2 * noseW} ${ny + 1.2} q ${2.2 * noseW} 1.2 ${4.4 * noseW} 0`} stroke={INK} strokeWidth="1" fill="none" strokeLinecap="round" />
+            {kind === 'point' ? (
+              <path d={`M ${50 - 2 * noseW} ${ny + 0.4} L 50 ${ny + 2.4} L ${50 + 2 * noseW} ${ny + 0.4}`} stroke={INK} strokeWidth="1" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            ) : (
+              <path d={`M ${50 - 2.2 * noseW} ${ny + 1.2} q ${2.2 * noseW} 1.2 ${4.4 * noseW} 0`} stroke={INK} strokeWidth="1" fill="none" strokeLinecap="round" />
+            )}
+            {kind === 'bulb' && <path d={`M ${50 - 3 * noseW} ${ny - 0.6} a ${3 * noseW} ${2.8} 0 1 1 ${6 * noseW} 0`} stroke={skin.line} strokeWidth="0.9" fill="none" strokeLinecap="round" />}
+            {kind === 'hook' && <path d={`M 51.4 ${eyeY + 3} q 2.6 ${noseLen * 0.3} 1.4 ${noseLen * 0.6}`} stroke={INK} strokeWidth="0.9" fill="none" strokeLinecap="round" />}
+            {kind === 'flare' && <path d={`M ${50 - 5.2 * noseW} ${ny - 1.8} q -1.4 2 0.6 2.8 M ${50 + 5.2 * noseW} ${ny - 1.8} q 1.4 2 -0.6 2.8`} stroke={INK} strokeWidth="1" fill="none" strokeLinecap="round" />}
             <path d={`M ${50 - 2.8 * noseW} ${ny - 0.2} q 0.8 0.6 1.6 0.4 M ${50 + 2.8 * noseW} ${ny - 0.2} q -0.8 0.6 -1.6 0.4`} stroke={skin.line} strokeWidth="0.9" fill="none" strokeLinecap="round" />
             <ellipse cx="49.6" cy={ny - 3} rx="1.5" ry="1" fill={glow} opacity="0.8" />
           </g>
@@ -473,7 +579,7 @@ function PlayerCaricatureImpl({ traits, kitPrimaryColor: plainBody, kitSecondary
       })()}
 
       <g transform={`translate(50 ${mouthY}) scale(${mouthW} 1) translate(-50 ${-mouthY})`}>
-        <Mouth expression={ex} skinShade={skin.shade} skinLine={skin.line} y={mouthY} cx={50} />
+        <Mouth expression={ex} skinShade={skin.shade} skinLine={skin.line} y={mouthY} cx={50} full={MOUTH.full} corner={MOUTH.corner} />
       </g>
 
       {hairFront}
