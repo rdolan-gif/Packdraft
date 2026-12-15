@@ -442,6 +442,35 @@ export function hairLayers(ctx: HairCtx): { back: ReactNode; front: ReactNode; f
       );
       break;
     }
+    case 'twists': {
+      // short rope twists sprouting up and out from the crown over a cropped base
+      const ropes: ReactNode[] = [];
+      const n = 13;
+      for (let i = 0; i < n; i++) {
+        const deg = 200 + (140 * i) / (n - 1);
+        const root = squircle(50, g.m, g.w * 0.86, g.m - g.t - 1, deg);
+        const out = [root[0] - 50, root[1] - g.m];
+        const len = between(r, 5.5, 8.5);
+        const norm = Math.hypot(out[0], out[1]) || 1;
+        const tip: P = [root[0] + (out[0] / norm) * len + between(r, -1, 1), root[1] + (out[1] / norm) * len];
+        ropes.push(
+          <g key={i}>
+            <path d={taper(root, tip, between(r, -1.5, 1.5), between(r, 2.2, 2.8), between(r, 1.3, 1.8))} fill={tone.base} stroke={ink} strokeWidth="0.6" />
+            {[0.3, 0.55, 0.8].map((f) => {
+              const p = lerp(root, tip, f);
+              return <path key={f} d={`M ${pt([p[0] - 1.1, p[1] - 0.4])} l 2.2 0.8`} stroke={tone.sh} strokeWidth="0.5" />;
+            })}
+          </g>,
+        );
+      }
+      front = (
+        <g>
+          {ropes}
+          {shadedMass({ ...CUTS.crop, lift: 1.4, sideDown: -9 }, { flowEvery: 0, key: 'tw' })}
+        </g>
+      );
+      break;
+    }
     case 'dreads': {
       const ropes: ReactNode[] = [];
       const n = 10;
@@ -479,17 +508,29 @@ export function hairLayers(ctx: HairCtx): { back: ReactNode; front: ReactNode; f
       break;
     }
     case 'long':
+    case 'longwavy':
     case 'mullet': {
-      const isLong = style === 'long';
-      const bottom = isLong ? g.c + 12 : g.c + 10;
-      const half = isLong ? g.w + 6 : g.w - 2;
+      // longwavy: long curly hair (Kuyt, Tugay, Coloccini, Cucurella): fuller, rounded locks and curls through it
+      const wavy = style === 'longwavy';
+      const isLong = style !== 'mullet';
+      const bottom = isLong ? g.c + (wavy ? 10 : 12) : g.c + 10;
+      const half = isLong ? g.w + (wavy ? 8.5 : 6) : g.w - 2;
       const bv: P[] = [];
       for (let i = 0; i <= 7; i++) bv.push([50 - half + (2 * half * i) / 7, bottom - Math.sin((Math.PI * i) / 7) * (isLong ? 3 : 1)]);
-      const bl = lockSegs(bv, r, { len: [2, 4], lean: 0.2, from: [50, g.m], dir: [0, 1], sharp: 0.6 });
+      const bl = lockSegs(bv, r, { len: wavy ? [1.6, 3] : [2, 4], lean: 0.2, from: [50, g.m], dir: [0, 1], sharp: wavy ? 0.1 : 0.6 });
       const topL = squircle(50, g.m, g.w + (isLong ? 3.5 : 1), g.m - g.t + 3, isLong ? 196 : 182);
       const topR = squircle(50, g.m, g.w + (isLong ? 3.5 : 1), g.m - g.t + 3, isLong ? 344 : 358);
       const hang = `M ${pt(topL)}${smoothSegs([topL, [50 - half - (isLong ? 1 : -1), (topL[1] + bottom) / 2], bv[0]])}${bl.d}${smoothSegs([bv[bv.length - 1], [50 + half + (isLong ? 1 : -1), (topR[1] + bottom) / 2], topR])} Q 50 ${g.t - 6} ${pt(topL)} Z`;
-      back = <Shaded id={id('lb')} d={hang} tone={tone} ink={ink} flow={flowFromTips(bl.tips, { ...g, t: g.m - 8 }, r, 2, 0.5)} />;
+      back = (
+        <Shaded
+          id={id('lb')}
+          d={hang}
+          tone={tone}
+          ink={ink}
+          flow={wavy ? undefined : flowFromTips(bl.tips, { ...g, t: g.m - 8 }, r, 2, 0.5)}
+          extra={wavy ? curls(50, (g.m + bottom) / 2 + 2, half, (bottom - g.m) / 1.6, 18, 'lw') : undefined}
+        />
+      );
       if (isLong) {
         const line: P[] = [
           [50 + g.w - 1.4, g.m + 10],
@@ -503,10 +544,11 @@ export function hairLayers(ctx: HairCtx): { back: ReactNode; front: ReactNode; f
           [50 - g.w + 1.4, g.m + 10],
         ];
         front = shadedMass(
-          { thick: 3.2, lift: 2.2, locks: 9, len: [1.6, 2.8], lean: 0.1, sharp: 0.4, hairline: 9, sideDown: 11, line },
+          { thick: wavy ? 4.2 : 3.2, lift: wavy ? 3.4 : 2.2, locks: wavy ? 12 : 9, len: [1.6, 2.8], lean: 0.1, sharp: wavy ? 0.1 : 0.4, hairline: 9, sideDown: 11, line },
           {
             extra: () => (
               <g fill="none" stroke={tone.flow} strokeWidth="0.65" strokeLinecap="round">
+                {wavy && curls(50, g.t + 8, g.w + 2, 7, 8, 'lwf')}
                 <path d={`M ${pt([50 + 0.6, g.t + 4])} Q ${pt([50 + g.w * 0.7, g.t + 4])} ${pt([50 + g.w + 1.5, g.m + 6])}`} />
                 <path d={`M ${pt([50 - 1, g.t + 4])} Q ${pt([50 - g.w * 0.7, g.t + 5])} ${pt([50 - g.w - 1.5, g.m + 6])}`} />
               </g>

@@ -33,6 +33,7 @@ const HAIR: Record<HairColor, { base: string; hi: string; line: string }> = {
   ginger: { base: '#c2582a', hi: '#ee9258', line: '#7d3313' },
   grey: { base: '#8f8f8f', hi: '#d4d4d4', line: '#5c5c5c' },
   bleached: { base: '#e8dcae', hi: '#fffbe6', line: '#b3a46e' },
+  darkblonde: { base: '#a8834a', hi: '#d6b57a', line: '#6b4f22' },
 };
 const FROST = '#f4e6b0';
 
@@ -350,7 +351,7 @@ function PlayerCaricatureImpl({ traits, kitPrimaryColor: plainBody, kitSecondary
   const ex: Expression = traits.expression === 'roar' ? 'determined' : traits.expression === 'tongue' ? 'smirk' : traits.expression;
   const angry = ex === 'determined' || ex === 'focused';
   const lidded = ex === 'cool' || ex === 'smirk';
-  const HAIR_FALLBACK: Partial<Record<string, typeof traits.hairStyle>> = { braids: 'cornrows', twists: 'curly', flattop: 'buzz', shavedline: 'buzz', hightop: 'short', bowl: 'fringe', longwavy: 'long' };
+  const HAIR_FALLBACK: Partial<Record<string, typeof traits.hairStyle>> = { braids: 'cornrows', flattop: 'buzz', shavedline: 'buzz', hightop: 'short', bowl: 'fringe' };
   const FACIAL_FALLBACK: Partial<Record<string, typeof traits.facialHair>> = { chinstrap: 'beard', soulpatch: 'goatee' };
   const hs = HAIR_FALLBACK[traits.hairStyle] ?? traits.hairStyle;
   const fh = FACIAL_FALLBACK[traits.facialHair] ?? traits.facialHair;
@@ -363,7 +364,7 @@ function PlayerCaricatureImpl({ traits, kitPrimaryColor: plainBody, kitSecondary
   const facial = facialHair({ g, mouthY, tone, ink: INK, seed: faceSeed, uid, style: fh });
 
   const acc = traits.accessory;
-  const browColor = traits.hairColor === 'bleached' || traits.hairColor === 'blonde' ? '#8a6a30' : traits.hairColor === 'grey' ? '#6b6b6b' : hair.base;
+  const browColor = traits.hairColor === 'bleached' || traits.hairColor === 'blonde' || traits.hairColor === 'darkblonde' ? '#8a6a30' : traits.hairColor === 'grey' ? '#6b6b6b' : hair.base;
   const shirt = `M 6 110 C 8 94 20 87 38 84 ${neckline(neck)} C 80 87 92 94 94 110 Z`;
   const neckEdge = `M 38 84 ${neckline(neck)}`;
 

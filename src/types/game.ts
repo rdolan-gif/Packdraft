@@ -79,7 +79,7 @@ export type HairStyle =
   | 'crewcut'
   | 'textured'
   | 'sweptfringe';
-export type HairColor = 'black' | 'darkbrown' | 'brown' | 'blonde' | 'ginger' | 'grey' | 'bleached';
+export type HairColor = 'black' | 'darkbrown' | 'brown' | 'darkblonde' | 'blonde' | 'ginger' | 'grey' | 'bleached';
 export type FacialHair = 'none' | 'stubble' | 'goatee' | 'beard' | 'fullbeard' | 'moustache' | 'chinstrap' | 'soulpatch';
 export type HeadShape = 'round' | 'oval' | 'square' | 'long' | 'heart' | 'flattop' | 'pear' | 'rugby';
 export type Expression = 'grin' | 'smirk' | 'determined' | 'roar' | 'cool' | 'focused' | 'tongue' | 'calm';
